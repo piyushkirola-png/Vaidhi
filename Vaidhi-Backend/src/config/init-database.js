@@ -10,6 +10,7 @@ async function initDatabase({ silent = false } = {}) {
     user: process.env.MYSQL_USER || "root",
     password: process.env.MYSQL_PASSWORD || "",
     multipleStatements: true,
+    allowPublicKeyRetrieval: true,
   });
   const schema = await fs.readFile(
     path.join(__dirname, "..", "..", "schema.sql"),
