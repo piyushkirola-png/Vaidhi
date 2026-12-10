@@ -34,6 +34,18 @@ const updateItem = [
   }),
 ];
 
+const addBulk = [
+  validate(schemas.cartBulk),
+  asyncHandler(async (req, res) => {
+    const cart = await orderService.addBulkCartItems(
+      req.user.id,
+      req.validated.items,
+    );
+    const { cart: _cart, ...data } = cart;
+    return success(res, data, 201);
+  }),
+];
+
 const deleteItem = asyncHandler(async (req, res) => {
   const itemId = Number(req.query.itemId);
   const cart = itemId
@@ -43,4 +55,4 @@ const deleteItem = asyncHandler(async (req, res) => {
   return success(res, data);
 });
 
-module.exports = { getCart, addItem, updateItem, deleteItem };
+module.exports = { getCart, addItem, updateItem, deleteItem, addBulk };

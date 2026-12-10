@@ -97,6 +97,8 @@ function productRow(row) {
     reviewCount: Number(row.review_count || 0),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    moq: Number(row.moq || 1),
+    quantityStep: Number(row.quantity_step || 1),
   };
 }
 

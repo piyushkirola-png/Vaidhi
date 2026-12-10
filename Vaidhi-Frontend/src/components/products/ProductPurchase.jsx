@@ -11,8 +11,10 @@ export function ProductPurchase({ product, images }) {
   const requireAuth = useRequireAuth();
   const { notify, refreshCart, refreshWishlist, wishlistIds } = useApp();
   const gallery = images.length ? images : product.image ? [product.image] : [];
+  const moq = Math.max(1, Number(product.moq || 1));
+  const step = Math.max(1, Number(product.quantityStep || 1));
   const [selected, setSelected] = useState(gallery[0] || "");
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState(moq);
   const [busy, setBusy] = useState(false);
   const wished = wishlistIds.includes(product.id);
   const discount = discountPercent(product.price, product.discountPrice);
@@ -162,9 +164,11 @@ export function ProductPurchase({ product, images }) {
           <span className="text-sm font-medium text-emerald">Quantity</span>
           <div className="flex items-center rounded-full border border-emerald/20 bg-white">
             <button
-              onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+              onClick={() =>
+                setQuantity((value) => Math.max(moq, value - step))
+              }
               className="p-2.5 text-emerald disabled:opacity-30"
-              disabled={quantity <= 1}
+              disabled={quantity <= moq}
               aria-label="Decrease quantity"
             >
               <Minus className="h-4 w-4" />
@@ -174,10 +178,10 @@ export function ProductPurchase({ product, images }) {
             </span>
             <button
               onClick={() =>
-                setQuantity((value) => Math.min(product.stock, value + 1))
+                setQuantity((value) => Math.min(product.stock, value + step))
               }
               className="p-2.5 text-emerald disabled:opacity-30"
-              disabled={quantity >= product.stock}
+              disabled={quantity + step > product.stock}
               aria-label="Increase quantity"
             >
               <Plus className="h-4 w-4" />
@@ -189,12 +193,18 @@ export function ProductPurchase({ product, images }) {
             {product.stock > 0 ? `${product.stock} in stock` : "Out of stock"}
           </span>
         </div>
+        {moq > 1 && (
+          <p className="mt-2 text-xs font-medium text-brown">
+            Minimum order: {moq}
+            {step > 1 ? ` · in multiples of ${step}` : ""}
+          </p>
+        )}
         <div className="mt-7 flex flex-col gap-3 sm:flex-row">
           <Button
             size="lg"
             onClick={() => void addToCart(false)}
             loading={busy}
-            disabled={product.stock < 1}
+            disabled={product.stock < 1 || quantity < moq}
             className="flex-1"
           >
             <ShoppingBag className="h-4 w-4" /> Add to cart
@@ -203,7 +213,7 @@ export function ProductPurchase({ product, images }) {
             size="lg"
             variant="gold"
             onClick={() => void addToCart(true)}
-            disabled={busy || product.stock < 1}
+            disabled={busy || product.stock < 1 || quantity < moq}
             className="flex-1"
           >
             Buy now

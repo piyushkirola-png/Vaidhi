@@ -4,10 +4,11 @@ const productController = require("../controllers/product.controller");
 const couponController = require("../controllers/coupon.controller");
 const contactController = require("../controllers/contact.controller");
 const customerController = require("../controllers/customer.controller");
+const orderService = require("../services/order.service");
 const { requireAuth } = require("../middleware/auth.middleware");
 const { requireAdmin } = require("../middleware/admin.middleware");
 const { publicUser } = require("../utils/serializers");
-const { success } = require("../utils/response");
+const { success, asyncHandler } = require("../utils/response");
 
 router.use(requireAuth, requireAdmin);
 router.get("/stats", controller.dashboard);
@@ -29,6 +30,13 @@ router.get("/settings", controller.getSettings);
 router.put("/settings", controller.updateSettings);
 router.get("/profile", (req, res) =>
   success(res, { user: publicUser(req.user) }),
+);
+router.post(
+  "/orders/:id/resend-invoice",
+  asyncHandler(async (req, res) => {
+    const result = await orderService.resendInvoice(Number(req.params.id));
+    return success(res, result);
+  }),
 );
 
 module.exports = router;

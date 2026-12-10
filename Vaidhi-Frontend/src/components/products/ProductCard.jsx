@@ -29,7 +29,10 @@ export function ProductCard({ product }) {
     }
     setAdding(true);
     try {
-      await api.post("/api/cart", { productId: product.id, quantity: 1 });
+      await api.post("/api/cart", {
+        productId: product.id,
+        quantity: Math.max(1, Number(product.moq || 1)),
+      });
       await refreshCart();
       notify("Added to your cart");
     } catch (error) {
@@ -86,6 +89,11 @@ export function ProductCard({ product }) {
           )}
           {product.isBestSelling && (
             <Badge className="bg-emerald text-white">Bestseller</Badge>
+          )}
+          {Number(product.moq || 1) > 1 && (
+            <Badge className="bg-brown text-cream">
+              Min. {product.moq}
+            </Badge>
           )}
         </div>
         <button

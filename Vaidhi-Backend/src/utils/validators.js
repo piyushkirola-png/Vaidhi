@@ -84,6 +84,8 @@ const schemas = {
     isFeatured: z.boolean().optional(),
     isBestSelling: z.boolean().optional(),
     isActive: z.boolean().optional(),
+    moq: z.coerce.number().int().min(1).max(10000).optional(),
+    quantityStep: z.coerce.number().int().min(1).max(10000).optional(),
   }),
   productUpdate: z.object({
     name: z.string().trim().min(2).max(1000).optional(),
@@ -102,14 +104,27 @@ const schemas = {
     isFeatured: z.boolean().optional(),
     isBestSelling: z.boolean().optional(),
     isActive: z.boolean().optional(),
+    moq: z.coerce.number().int().min(1).max(10000).optional(),
+    quantityStep: z.coerce.number().int().min(1).max(10000).optional(),
   }),
   cartItem: z.object({
     productId: z.coerce.number().int().positive(),
-    quantity: z.coerce.number().int().min(1).max(20).optional(),
+    quantity: z.coerce.number().int().min(1).max(999).optional(),
   }),
   cartUpdate: z.object({
     itemId: z.coerce.number().int().positive(),
-    quantity: z.coerce.number().int().min(0).max(50),
+    quantity: z.coerce.number().int().min(0).max(999),
+  }),
+  cartBulk: z.object({
+    items: z
+      .array(
+        z.object({
+          productId: z.coerce.number().int().positive(),
+          quantity: z.coerce.number().int().min(1).max(999),
+        }),
+      )
+      .min(1)
+      .max(20),
   }),
   wishlistItem: z.object({
     productId: z.coerce.number().int().positive(),

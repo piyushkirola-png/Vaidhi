@@ -15,6 +15,7 @@ const {
 } = require("../config/payment.config");
 const razorpayService = require("./razorpay.service");
 const cashfreeService = require("./cashfree.service");
+const { sendInvoiceEmail } = require("./email.service");
 
 function shippingFor(amountAfterDiscount) {
   if (amountAfterDiscount <= 0) return 0;
@@ -73,7 +74,7 @@ async function getCart(userId) {
   const cart = await getOrCreateCart(userId);
   const rows = await query(
     `SELECT ci.id, ci.product_id, ci.quantity, p.name, p.slug, p.image, p.weight,
-            p.price, p.discount_price, p.stock, p.is_active
+            p.price, p.discount_price, p.stock, p.is_active, p.moq, p.quantity_step
      FROM cart_items ci
      JOIN products p ON p.id = ci.product_id
      WHERE ci.cart_id = ?
@@ -96,6 +97,8 @@ async function getCart(userId) {
       price,
       discountPrice,
       stock: Number(row.stock),
+      moq: Number(row.moq || 1),
+      quantityStep: Number(row.quantity_step || 1),
       isActive: Boolean(row.is_active),
       lineTotal: roundMoney(sellingPrice(row) * quantity),
     };
@@ -220,6 +223,18 @@ function validateCheckout(input, items) {
         400,
       );
     }
+    if (item.moq > 1 && item.quantity < item.moq) {
+      throw new ApiError(
+        `${item.name} has a minimum order quantity of ${item.moq}`,
+        400,
+      );
+    }
+    if (item.quantityStep > 1 && item.quantity % item.quantityStep !== 0) {
+      throw new ApiError(
+        `${item.name} must be ordered in multiples of ${item.quantityStep}`,
+        400,
+      );
+    }
   }
   return input;
 }
@@ -337,7 +352,19 @@ async function createOrderFromCart(user, input) {
   });
 
   const order = await queryOne("SELECT * FROM orders WHERE id = ?", [orderId]);
-  return { order: orderRow(order), duplicate: false };
+  const orderObj = orderRow(order);
+  if (input.paymentMethod === "cod") {
+    try {
+      const items = await query(
+        "SELECT * FROM order_items WHERE order_id = ? ORDER BY id",
+        [orderId],
+      );
+      await sendInvoiceEmail(orderObj, items);
+    } catch (error) {
+      console.error("COD invoice email failed (non-fatal):", error.message);
+    }
+  }
+  return { order: orderObj, duplicate: false };
 }
 
 async function attachGatewayOrder(order) {
@@ -446,7 +473,7 @@ async function markOrderPaid({
   method,
   rawResponse,
 }) {
-  return transaction(async (connection) => {
+  const result = await transaction(async (connection) => {
     const [orders] = await connection.execute(
       "SELECT * FROM orders WHERE id = ? FOR UPDATE",
       [orderId],
@@ -518,6 +545,19 @@ async function markOrderPaid({
     );
     return { order: orderRow(updatedRows[0]), alreadyPaid: false };
   });
+
+  if (!result.alreadyPaid) {
+    try {
+      const items = await query(
+        "SELECT * FROM order_items WHERE order_id = ? ORDER BY id",
+        [orderId],
+      );
+      await sendInvoiceEmail(result.order, items);
+    } catch (error) {
+      console.error("Invoice email failed (non-fatal):", error.message);
+    }
+  }
+  return result;
 }
 
 async function getOrderWithItems(orderId, user = null) {
@@ -552,6 +592,114 @@ async function restockOrderItems(orderId) {
   );
 }
 
+async function resendInvoice(orderId) {
+  const { sendInvoiceEmail } = require("./email.service");
+  const order = await queryOne("SELECT * FROM orders WHERE id = ? LIMIT 1", [
+    orderId,
+  ]);
+  if (!order) throw new ApiError("Order not found", 404);
+  const items = await query(
+    "SELECT * FROM order_items WHERE order_id = ? ORDER BY id",
+    [orderId],
+  );
+  await sendInvoiceEmail(orderRow(order), items);
+  return { sent: true, to: order.customer_email };
+}
+
+async function addBulkCartItems(userId, items) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new ApiError("Add at least one product to your bulk order", 400);
+  }
+  if (items.length > 20) {
+    throw new ApiError("A bulk order can contain at most 20 products", 400);
+  }
+
+  const cart = await getOrCreateCart(userId);
+  const productIds = items.map((item) => Number(item.productId));
+  const uniqueIds = [...new Set(productIds)];
+  if (uniqueIds.length !== productIds.length) {
+    throw new ApiError(
+      "Each product can appear only once in a bulk order",
+      400,
+    );
+  }
+
+  const placeholders = uniqueIds.map(() => "?").join(",");
+  const products = await query(
+    `SELECT * FROM products WHERE id IN (${placeholders}) AND is_active = 1`,
+    uniqueIds,
+  );
+  const productMap = new Map(products.map((p) => [Number(p.id), p]));
+
+  const errors = [];
+  const normalized = [];
+  for (const item of items) {
+    const product = productMap.get(Number(item.productId));
+    if (!product) {
+      errors.push(`Product ${item.productId} is unavailable`);
+      continue;
+    }
+    const qty = Number(item.quantity);
+    const stock = Number(product.stock);
+    const moq = Number(product.moq || 1);
+    const step = Number(product.quantity_step || 1);
+
+    if (!Number.isInteger(qty) || qty < 1) {
+      errors.push(`${product.name}: quantity must be a positive integer`);
+      continue;
+    }
+    if (stock < 1) {
+      errors.push(`${product.name} is out of stock`);
+      continue;
+    }
+    if (qty > stock) {
+      errors.push(`${product.name}: only ${stock} unit(s) available`);
+      continue;
+    }
+    if (moq > 1 && qty < moq) {
+      errors.push(`${product.name}: minimum order quantity is ${moq}`);
+      continue;
+    }
+    if (step > 1 && qty % step !== 0) {
+      errors.push(`${product.name}: quantity must be a multiple of ${step}`);
+      continue;
+    }
+    normalized.push({ productId: Number(product.id), quantity: qty });
+  }
+
+  if (errors.length) {
+    throw new ApiError(errors.join(" · "), 400);
+  }
+
+  await transaction(async (connection) => {
+    for (const item of normalized) {
+      const [existingRows] = await connection.execute(
+        "SELECT id, quantity FROM cart_items WHERE cart_id = ? AND product_id = ? LIMIT 1",
+        [cart.id, item.productId],
+      );
+      const existing = existingRows[0];
+      const product = productMap.get(item.productId);
+      const nextQty = Math.min(
+        (existing ? Number(existing.quantity) : 0) + item.quantity,
+        Number(product.stock),
+      );
+      if (existing) {
+        await connection.execute(
+          "UPDATE cart_items SET quantity = ? WHERE id = ?",
+          [nextQty, existing.id],
+        );
+      } else {
+        await connection.execute(
+          "INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?, ?, ?)",
+          [cart.id, item.productId, nextQty],
+        );
+      }
+    }
+  });
+
+  return getCart(userId);
+}
+
 module.exports = {
   shippingFor,
   getOrCreateCart,
@@ -567,4 +715,6 @@ module.exports = {
   markOrderPaid,
   getOrderWithItems,
   restockOrderItems,
+  resendInvoice,
+  addBulkCartItems,
 };

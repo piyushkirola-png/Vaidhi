@@ -433,12 +433,6 @@ export default function CheckoutPage() {
                   text: "Pay securely with UPI, credit/debit card, netbanking or wallet",
                 },
                 {
-                  id: "cashfree",
-                  icon: Building2,
-                  title: "UPI & more — Cashfree",
-                  text: "Cashfree secure checkout (requires gateway credentials)",
-                },
-                {
                   id: "cod",
                   icon: Banknote,
                   title: "Cash on Delivery",

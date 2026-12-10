@@ -2,10 +2,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Heart, MapPin, Package, Plus, Trash2, UserRound } from "lucide-react";
+import {
+  Heart,
+  MapPin,
+  Package,
+  Plus,
+  Trash2,
+  UserRound,
+  Boxes,
+} from "lucide-react";
 import { useApp } from "@/context/Providers";
 import { Button, Input, PageHero, Spinner } from "@/components/ui";
+import { BulkOrderForm } from "@/components/account/BulkOrderForm";
 import { api } from "@/utils/helpers";
+
 const blankAddress = {
   fullName: "",
   phone: "",
@@ -14,10 +24,11 @@ const blankAddress = {
   street: "",
   addressLine: "",
   city: "",
-  state: "Gurugram",
+  state: "",
   pincode: "",
   isDefault: false,
 };
+
 export default function ProfilePage() {
   const router = useRouter();
   const { user, authLoading, refreshSession, notify } = useApp();
@@ -31,6 +42,7 @@ export default function ProfilePage() {
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+    const [activeTab, setActiveTab] = useState("profile");
   const load = useCallback(async () => {
     try {
       const data = await api.get("/api/profile");
@@ -106,21 +118,43 @@ export default function ProfilePage() {
         subtitle="Manage your details, addresses and preferences."
       />
       <div className="mx-auto max-w-6xl px-4 py-10 lg:px-8">
-        <div className="mb-8 grid grid-cols-3 gap-3">
-          {[
-            { href: "/account/orders", icon: Package, label: "My orders" },
-            { href: "/wishlist", icon: Heart, label: "Wishlist" },
-            { href: "/cart", icon: UserRound, label: "My cart" },
-          ].map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="flex flex-col items-center gap-2 rounded-2xl border border-emerald/10 bg-white p-4 text-sm text-emerald transition hover:border-gold"
-            >
-              <item.icon className="h-5 w-5 text-gold" /> {item.label}
-            </Link>
-          ))}
+        <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Link
+            href="/account/orders"
+            className="flex flex-col items-center gap-2 rounded-2xl border border-emerald/10 bg-white p-4 text-sm text-emerald transition hover:border-gold"
+          >
+            <Package className="h-5 w-5 text-gold" /> My orders
+          </Link>
+          <button
+            type="button"
+            onClick={() => setActiveTab("bulk")}
+            className={`flex flex-col items-center gap-2 rounded-2xl border bg-white p-4 text-sm transition ${
+              activeTab === "bulk"
+                ? "border-gold text-brown"
+                : "border-emerald/10 text-emerald hover:border-gold"
+            }`}
+          >
+            <Boxes className="h-5 w-5 text-gold" /> Bulk order
+          </button>
+          <Link
+            href="/wishlist"
+            className="flex flex-col items-center gap-2 rounded-2xl border border-emerald/10 bg-white p-4 text-sm text-emerald transition hover:border-gold"
+          >
+            <Heart className="h-5 w-5 text-gold" /> Wishlist
+          </Link>
+          <Link
+            href="/cart"
+            className="flex flex-col items-center gap-2 rounded-2xl border border-emerald/10 bg-white p-4 text-sm text-emerald transition hover:border-gold"
+          >
+            <UserRound className="h-5 w-5 text-gold" /> My cart
+          </Link>
         </div>
+
+        {activeTab === "bulk" ? (
+          <div className="mb-8">
+            <BulkOrderForm />
+          </div>
+        ) : null}
         <div className="grid gap-8 lg:grid-cols-2">
           <section className="rounded-3xl border border-emerald/10 bg-white p-6 md:p-8">
             <h2 className="font-display text-2xl text-emerald">

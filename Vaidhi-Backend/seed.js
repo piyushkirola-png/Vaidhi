@@ -288,7 +288,7 @@ async function seedSettings() {
   console.log(`• Settings ensured (${settings.length}).`);
 }
 
-async function runSeed() {
+async function runSeed({ closePool = false } = {}) {
   console.log("→ Seeding database:", process.env.MYSQL_DATABASE || "(default)");
   try {
     await seedAdmin();
@@ -300,12 +300,12 @@ async function runSeed() {
       "\n✅ Seed complete: admin, categories, catalog, coupon and settings are ready.",
     );
   } finally {
-    await pool.end();
+    if (closePool) await pool.end();
   }
 }
 
 if (require.main === module) {
-  runSeed()
+  runSeed({ closePool: true })
     .then(() => process.exit(0))
     .catch((error) => {
       console.error("\n❌ Seed failed:", error);

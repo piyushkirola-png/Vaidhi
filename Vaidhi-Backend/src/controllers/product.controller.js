@@ -118,9 +118,9 @@ const createProduct = [
     const result = await query(
       `INSERT INTO products (
       category_id, name, slug, ingredients, weight, price, discount_price, expiry_date,
-      image, short_description, description, care_instructions, stock,
+      image, short_description, description, care_instructions, stock, moq, quantity_step,
       is_featured, is_best_selling, is_active
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         input.categoryId || null,
         input.name,
@@ -135,6 +135,8 @@ const createProduct = [
         input.description || null,
         input.careInstructions || null,
         input.stock ?? 0,
+        input.moq ?? 1,
+        input.quantityStep ?? 1,
         input.isFeatured ? 1 : 0,
         input.isBestSelling ? 1 : 0,
         input.isActive === false ? 0 : 1,
@@ -179,6 +181,8 @@ const updateProduct = [
       description: "description",
       careInstructions: "care_instructions",
       stock: "stock",
+      moq: "moq",
+      quantityStep: "quantity_step",
       isFeatured: "is_featured",
       isBestSelling: "is_best_selling",
       isActive: "is_active",

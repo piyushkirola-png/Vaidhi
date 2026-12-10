@@ -124,8 +124,8 @@ async function bootstrap() {
       await initDatabase();
     }
     if (process.env.AUTO_SEED !== "false") {
-      const { ensureSeedData } = require("./seed");
-      await ensureSeedData();
+      const { runSeed } = require("./seed");
+      await runSeed();
     }
   } catch (error) {
     console.error("Backend bootstrap warning:", error.message);
