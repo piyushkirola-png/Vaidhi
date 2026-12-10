@@ -25,7 +25,8 @@ function errorHandler(error, _req, res, _next) {
   if (status >= 500) console.error("API error:", error);
   return res.status(status).json({
     success: false,
-    error: status >= 500 ? "Something went wrong. Please try again." : error.message,
+    error:
+      status >= 500 ? "Something went wrong. Please try again." : error.message,
     details: error.details || null,
   });
 }

@@ -34,7 +34,10 @@ function verifyPaymentSignature(orderId, paymentId, signature) {
 function verifyWebhookSignature(rawBody, signature) {
   const { webhookSecret } = razorpayConfig();
   if (!webhookSecret) return false;
-  const expected = crypto.createHmac("sha256", webhookSecret).update(rawBody).digest("hex");
+  const expected = crypto
+    .createHmac("sha256", webhookSecret)
+    .update(rawBody)
+    .digest("hex");
   return safeEqual(expected, signature);
 }
 

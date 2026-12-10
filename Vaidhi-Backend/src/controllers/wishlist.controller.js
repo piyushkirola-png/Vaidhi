@@ -1,7 +1,10 @@
 const { query, queryOne } = require("../config/database");
 const { ApiError, success, asyncHandler } = require("../utils/response");
 const { validate, schemas } = require("../utils/validators");
-const { getOrCreateWishlist, addCartItem } = require("../services/order.service");
+const {
+  getOrCreateWishlist,
+  addCartItem,
+} = require("../services/order.service");
 
 const getWishlist = asyncHandler(async (req, res) => {
   const wishlist = await getOrCreateWishlist(req.user.id);
@@ -20,13 +23,17 @@ const getWishlist = asyncHandler(async (req, res) => {
     image: row.image,
     weight: row.weight,
     price: Number(row.price),
-    discountPrice: row.discount_price === null ? null : Number(row.discount_price),
+    discountPrice:
+      row.discount_price === null ? null : Number(row.discount_price),
     stock: Number(row.stock),
     isActive: Boolean(row.is_active),
     shortDescription: row.short_description,
     createdAt: row.created_at,
   }));
-  return success(res, { items, productIds: items.map((item) => item.productId) });
+  return success(res, {
+    items,
+    productIds: items.map((item) => item.productId),
+  });
 });
 
 const addWishlistItem = [
@@ -36,13 +43,15 @@ const addWishlistItem = [
     const wishlist = await getOrCreateWishlist(req.user.id);
     if (moveToCart) {
       await addCartItem(req.user.id, productId, 1);
-      await query("DELETE FROM wishlist_items WHERE wishlist_id = ? AND product_id = ?", [
-        wishlist.id,
-        productId,
-      ]);
+      await query(
+        "DELETE FROM wishlist_items WHERE wishlist_id = ? AND product_id = ?",
+        [wishlist.id, productId],
+      );
       return success(res, { moved: true });
     }
-    const product = await queryOne("SELECT id FROM products WHERE id = ?", [productId]);
+    const product = await queryOne("SELECT id FROM products WHERE id = ?", [
+      productId,
+    ]);
     if (!product) throw new ApiError("Product not found", 404);
     await query(
       "INSERT IGNORE INTO wishlist_items (wishlist_id, product_id) VALUES (?, ?)",
@@ -56,10 +65,10 @@ const removeWishlistItem = asyncHandler(async (req, res) => {
   const productId = Number(req.query.productId);
   if (productId) {
     const wishlist = await getOrCreateWishlist(req.user.id);
-    await query("DELETE FROM wishlist_items WHERE wishlist_id = ? AND product_id = ?", [
-      wishlist.id,
-      productId,
-    ]);
+    await query(
+      "DELETE FROM wishlist_items WHERE wishlist_id = ? AND product_id = ?",
+      [wishlist.id, productId],
+    );
   }
   return success(res, { removed: true });
 });

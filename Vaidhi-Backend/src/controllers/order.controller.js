@@ -17,14 +17,20 @@ const listOrders = asyncHandler(async (req, res) => {
     [req.user.id],
   );
   return success(res, {
-    orders: rows.map((row) => ({ ...orderRow(row), itemCount: Number(row.item_count) })),
+    orders: rows.map((row) => ({
+      ...orderRow(row),
+      itemCount: Number(row.item_count),
+    })),
   });
 });
 
 const createOrder = [
   validate(schemas.checkout),
   asyncHandler(async (req, res) => {
-    const { order, duplicate } = await createOrderFromCart(req.user, req.validated);
+    const { order, duplicate } = await createOrderFromCart(
+      req.user,
+      req.validated,
+    );
     if (req.validated.paymentMethod === "cod") {
       return success(res, { order, payment: { type: "cod" }, duplicate }, 201);
     }

@@ -27,6 +27,8 @@ router.get("/messages", contactController.listMessages);
 router.patch("/messages", contactController.updateMessage);
 router.get("/settings", controller.getSettings);
 router.put("/settings", controller.updateSettings);
-router.get("/profile", (req, res) => success(res, { user: publicUser(req.user) }));
+router.get("/profile", (req, res) =>
+  success(res, { user: publicUser(req.user) }),
+);
 
 module.exports = router;

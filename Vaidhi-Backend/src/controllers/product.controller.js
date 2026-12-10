@@ -7,7 +7,15 @@ const productSelect = `SELECT p.*, c.name AS category_name, c.slug AS category_s
   FROM products p LEFT JOIN categories c ON c.id = p.category_id`;
 
 const listProducts = asyncHandler(async (req, res) => {
-  const { search, category, minPrice, maxPrice, sort = "newest", featured, bestSelling } = req.query;
+  const {
+    search,
+    category,
+    minPrice,
+    maxPrice,
+    sort = "newest",
+    featured,
+    bestSelling,
+  } = req.query;
   const conditions = ["p.is_active = 1"];
   const values = [];
   if (search) {
@@ -15,7 +23,10 @@ const listProducts = asyncHandler(async (req, res) => {
     values.push(`%${search}%`, `%${search}%`);
   }
   if (category) {
-    const cat = await queryOne("SELECT id FROM categories WHERE slug = ? LIMIT 1", [category]);
+    const cat = await queryOne(
+      "SELECT id FROM categories WHERE slug = ? LIMIT 1",
+      [category],
+    );
     if (!cat) return success(res, { products: [] });
     conditions.push("p.category_id = ?");
     values.push(cat.id);
@@ -30,13 +41,15 @@ const listProducts = asyncHandler(async (req, res) => {
   }
   if (featured === "true") conditions.push("p.is_featured = 1");
   if (bestSelling === "true") conditions.push("p.is_best_selling = 1");
-  const orderBy = {
-    price_asc: "COALESCE(p.discount_price, p.price) ASC",
-    price_desc: "COALESCE(p.discount_price, p.price) DESC",
-    popularity: "p.review_count DESC",
-    discount: "((p.price - COALESCE(p.discount_price, p.price)) / p.price) DESC",
-    newest: "p.created_at DESC",
-  }[sort] || "p.created_at DESC";
+  const orderBy =
+    {
+      price_asc: "COALESCE(p.discount_price, p.price) ASC",
+      price_desc: "COALESCE(p.discount_price, p.price) DESC",
+      popularity: "p.review_count DESC",
+      discount:
+        "((p.price - COALESCE(p.discount_price, p.price)) / p.price) DESC",
+      newest: "p.created_at DESC",
+    }[sort] || "p.created_at DESC";
   const limit = Math.min(Number(req.query.limit) || 60, 100);
   const rows = await query(
     `${productSelect} WHERE ${conditions.join(" AND ")} ORDER BY ${orderBy} LIMIT ?`,
@@ -91,87 +104,115 @@ async function uniqueSlug(name, requestedSlug, excludeId = null) {
   }
 }
 
-const createProduct = [validate(schemas.product), asyncHandler(async (req, res) => {
-  const input = req.validated;
-  if (input.discountPrice && input.discountPrice >= input.price) {
-    throw new ApiError("Discount price must be lower than the original price", 400);
-  }
-  const slug = await uniqueSlug(input.name, input.slug);
-  const result = await query(
-    `INSERT INTO products (
+const createProduct = [
+  validate(schemas.product),
+  asyncHandler(async (req, res) => {
+    const input = req.validated;
+    if (input.discountPrice && input.discountPrice >= input.price) {
+      throw new ApiError(
+        "Discount price must be lower than the original price",
+        400,
+      );
+    }
+    const slug = await uniqueSlug(input.name, input.slug);
+    const result = await query(
+      `INSERT INTO products (
       category_id, name, slug, ingredients, weight, price, discount_price, expiry_date,
       image, short_description, description, care_instructions, stock,
       is_featured, is_best_selling, is_active
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      input.categoryId || null,
-      input.name,
-      slug,
-      input.ingredients || null,
-      input.weight,
-      input.price,
-      input.discountPrice || null,
-      input.expiryDate || null,
-      input.image || null,
-      input.shortDescription || null,
-      input.description || null,
-      input.careInstructions || null,
-      input.stock ?? 0,
-      input.isFeatured ? 1 : 0,
-      input.isBestSelling ? 1 : 0,
-      input.isActive === false ? 0 : 1,
-    ],
-  );
-  const product = await queryOne("SELECT * FROM products WHERE id = ?", [result.insertId]);
-  return success(res, { product: productRow(product) }, 201);
-})];
+      [
+        input.categoryId || null,
+        input.name,
+        slug,
+        input.ingredients || null,
+        input.weight,
+        input.price,
+        input.discountPrice || null,
+        input.expiryDate || null,
+        input.image || null,
+        input.shortDescription || null,
+        input.description || null,
+        input.careInstructions || null,
+        input.stock ?? 0,
+        input.isFeatured ? 1 : 0,
+        input.isBestSelling ? 1 : 0,
+        input.isActive === false ? 0 : 1,
+      ],
+    );
+    const product = await queryOne("SELECT * FROM products WHERE id = ?", [
+      result.insertId,
+    ]);
+    return success(res, { product: productRow(product) }, 201);
+  }),
+];
 
-const updateProduct = [validate(schemas.productUpdate), asyncHandler(async (req, res) => {
-  const input = req.validated;
-  const current = await queryOne("SELECT * FROM products WHERE id = ?", [req.params.id]);
-  if (!current) throw new ApiError("Product not found", 404);
-  const nextPrice = input.price ?? Number(current.price);
-  if (input.discountPrice !== undefined && input.discountPrice !== null && input.discountPrice >= nextPrice) {
-    throw new ApiError("Discount price must be lower than the original price", 400);
-  }
-  const mapping = {
-    categoryId: "category_id",
-    name: "name",
-    ingredients: "ingredients",
-    weight: "weight",
-    price: "price",
-    discountPrice: "discount_price",
-    expiryDate: "expiry_date",
-    image: "image",
-    shortDescription: "short_description",
-    description: "description",
-    careInstructions: "care_instructions",
-    stock: "stock",
-    isFeatured: "is_featured",
-    isBestSelling: "is_best_selling",
-    isActive: "is_active",
-  };
-  const updates = [];
-  const values = [];
-  for (const [key, column] of Object.entries(mapping)) {
-    if (input[key] === undefined) continue;
-    let value = input[key];
-    if (["isFeatured", "isBestSelling", "isActive"].includes(key)) value = value ? 1 : 0;
-    if (value === "") value = null;
-    updates.push(`${column} = ?`);
-    values.push(value);
-  }
-  if (input.slug) {
-    updates.push("slug = ?");
-    values.push(await uniqueSlug(input.name || current.name, input.slug, current.id));
-  }
-  if (updates.length) {
-    values.push(current.id);
-    await query(`UPDATE products SET ${updates.join(", ")} WHERE id = ?`, values);
-  }
-  const product = await queryOne("SELECT * FROM products WHERE id = ?", [current.id]);
-  return success(res, { product: productRow(product) });
-})];
+const updateProduct = [
+  validate(schemas.productUpdate),
+  asyncHandler(async (req, res) => {
+    const input = req.validated;
+    const current = await queryOne("SELECT * FROM products WHERE id = ?", [
+      req.params.id,
+    ]);
+    if (!current) throw new ApiError("Product not found", 404);
+    const nextPrice = input.price ?? Number(current.price);
+    if (
+      input.discountPrice !== undefined &&
+      input.discountPrice !== null &&
+      input.discountPrice >= nextPrice
+    ) {
+      throw new ApiError(
+        "Discount price must be lower than the original price",
+        400,
+      );
+    }
+    const mapping = {
+      categoryId: "category_id",
+      name: "name",
+      ingredients: "ingredients",
+      weight: "weight",
+      price: "price",
+      discountPrice: "discount_price",
+      expiryDate: "expiry_date",
+      image: "image",
+      shortDescription: "short_description",
+      description: "description",
+      careInstructions: "care_instructions",
+      stock: "stock",
+      isFeatured: "is_featured",
+      isBestSelling: "is_best_selling",
+      isActive: "is_active",
+    };
+    const updates = [];
+    const values = [];
+    for (const [key, column] of Object.entries(mapping)) {
+      if (input[key] === undefined) continue;
+      let value = input[key];
+      if (["isFeatured", "isBestSelling", "isActive"].includes(key))
+        value = value ? 1 : 0;
+      if (value === "") value = null;
+      updates.push(`${column} = ?`);
+      values.push(value);
+    }
+    if (input.slug) {
+      updates.push("slug = ?");
+      values.push(
+        await uniqueSlug(input.name || current.name, input.slug, current.id),
+      );
+    }
+    if (updates.length) {
+      values.push(current.id);
+      await query(
+        `UPDATE products SET ${updates.join(", ")} WHERE id = ?`,
+        values,
+      );
+    }
+    const product = await queryOne("SELECT * FROM products WHERE id = ?", [
+      current.id,
+    ]);
+    return success(res, { product: productRow(product) });
+  }),
+];
 
 const deleteProduct = asyncHandler(async (req, res) => {
   await query("DELETE FROM products WHERE id = ?", [req.params.id]);

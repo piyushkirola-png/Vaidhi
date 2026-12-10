@@ -4,7 +4,12 @@ const COOKIE_NAME = "makhana_session";
 
 function signToken(user) {
   return jwt.sign(
-    { sub: String(user.id), email: user.email, role: user.role, name: user.name },
+    {
+      sub: String(user.id),
+      email: user.email,
+      role: user.role,
+      name: user.name,
+    },
     process.env.JWT_SECRET || "dev-only-change-this-secret",
     { expiresIn: process.env.JWT_EXPIRES_IN || "7d" },
   );
@@ -34,4 +39,10 @@ function readToken(req) {
   return req.cookies?.[COOKIE_NAME] || null;
 }
 
-module.exports = { COOKIE_NAME, signToken, setAuthCookie, clearAuthCookie, readToken };
+module.exports = {
+  COOKIE_NAME,
+  signToken,
+  setAuthCookie,
+  clearAuthCookie,
+  readToken,
+};

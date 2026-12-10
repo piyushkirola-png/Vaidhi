@@ -11,7 +11,10 @@ async function initDatabase({ silent = false } = {}) {
     password: process.env.MYSQL_PASSWORD || "",
     multipleStatements: true,
   });
-  const schema = await fs.readFile(path.join(__dirname, "..", "..", "schema.sql"), "utf8");
+  const schema = await fs.readFile(
+    path.join(__dirname, "..", "..", "schema.sql"),
+    "utf8",
+  );
   await connection.query(schema);
   await connection.end();
   if (!silent) console.log("MySQL database and schema are ready.");

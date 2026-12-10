@@ -8,36 +8,57 @@ const {
   roundMoney,
   sellingPrice,
 } = require("../utils/serializers");
-const { razorpayConfig, isRazorpayConfigured, isCashfreeConfigured } = require("../config/payment.config");
+const {
+  razorpayConfig,
+  isRazorpayConfigured,
+  isCashfreeConfigured,
+} = require("../config/payment.config");
 const razorpayService = require("./razorpay.service");
 const cashfreeService = require("./cashfree.service");
 
 function shippingFor(amountAfterDiscount) {
   if (amountAfterDiscount <= 0) return 0;
   const threshold = Number(process.env.FREE_SHIPPING_THRESHOLD || 499);
-  return amountAfterDiscount >= threshold ? 0 : Number(process.env.FLAT_SHIPPING_FEE || 49);
+  return amountAfterDiscount >= threshold
+    ? 0
+    : Number(process.env.FLAT_SHIPPING_FEE || 49);
 }
 
 async function getOrCreateCart(userId) {
-  let cart = await queryOne("SELECT * FROM carts WHERE user_id = ? LIMIT 1", [userId]);
+  let cart = await queryOne("SELECT * FROM carts WHERE user_id = ? LIMIT 1", [
+    userId,
+  ]);
   if (!cart) {
-    const result = await query("INSERT INTO carts (user_id) VALUES (?)", [userId]);
-    cart = await queryOne("SELECT * FROM carts WHERE id = ?", [result.insertId]);
+    const result = await query("INSERT INTO carts (user_id) VALUES (?)", [
+      userId,
+    ]);
+    cart = await queryOne("SELECT * FROM carts WHERE id = ?", [
+      result.insertId,
+    ]);
   }
   return cart;
 }
 
 async function getOrCreateWishlist(userId) {
-  let wishlist = await queryOne("SELECT * FROM wishlists WHERE user_id = ? LIMIT 1", [userId]);
+  let wishlist = await queryOne(
+    "SELECT * FROM wishlists WHERE user_id = ? LIMIT 1",
+    [userId],
+  );
   if (!wishlist) {
-    const result = await query("INSERT INTO wishlists (user_id) VALUES (?)", [userId]);
-    wishlist = await queryOne("SELECT * FROM wishlists WHERE id = ?", [result.insertId]);
+    const result = await query("INSERT INTO wishlists (user_id) VALUES (?)", [
+      userId,
+    ]);
+    wishlist = await queryOne("SELECT * FROM wishlists WHERE id = ?", [
+      result.insertId,
+    ]);
   }
   return wishlist;
 }
 
 function cartTotals(items) {
-  const subtotal = roundMoney(items.reduce((sum, item) => sum + item.lineTotal, 0));
+  const subtotal = roundMoney(
+    items.reduce((sum, item) => sum + item.lineTotal, 0),
+  );
   const shipping = shippingFor(subtotal);
   return {
     items,
@@ -61,7 +82,8 @@ async function getCart(userId) {
   );
   const items = rows.map((row) => {
     const price = Number(row.price);
-    const discountPrice = row.discount_price === null ? null : Number(row.discount_price);
+    const discountPrice =
+      row.discount_price === null ? null : Number(row.discount_price);
     const quantity = Number(row.quantity);
     return {
       id: row.id,
@@ -87,21 +109,27 @@ async function addCartItem(userId, productId, quantity = 1) {
     [productId],
   );
   if (!product) throw new ApiError("Product is unavailable", 400);
-  if (Number(product.stock) < 1) throw new ApiError("This product is out of stock", 400);
+  if (Number(product.stock) < 1)
+    throw new ApiError("This product is out of stock", 400);
   const cart = await getOrCreateCart(userId);
   const existing = await queryOne(
     "SELECT * FROM cart_items WHERE cart_id = ? AND product_id = ? LIMIT 1",
     [cart.id, productId],
   );
-  const nextQuantity = Math.min((existing ? Number(existing.quantity) : 0) + quantity, Number(product.stock));
+  const nextQuantity = Math.min(
+    (existing ? Number(existing.quantity) : 0) + quantity,
+    Number(product.stock),
+  );
   if (existing) {
-    await query("UPDATE cart_items SET quantity = ? WHERE id = ?", [nextQuantity, existing.id]);
-  } else {
-    await query("INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?, ?, ?)", [
-      cart.id,
-      productId,
+    await query("UPDATE cart_items SET quantity = ? WHERE id = ?", [
       nextQuantity,
+      existing.id,
     ]);
+  } else {
+    await query(
+      "INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?, ?, ?)",
+      [cart.id, productId, nextQuantity],
+    );
   }
   return getCart(userId);
 }
@@ -128,7 +156,10 @@ async function setCartItemQuantity(userId, itemId, quantity) {
 
 async function removeCartItem(userId, itemId) {
   const cart = await getOrCreateCart(userId);
-  await query("DELETE FROM cart_items WHERE id = ? AND cart_id = ?", [itemId, cart.id]);
+  await query("DELETE FROM cart_items WHERE id = ? AND cart_id = ?", [
+    itemId,
+    cart.id,
+  ]);
   return getCart(userId);
 }
 
@@ -143,7 +174,8 @@ async function evaluateCoupon(code, subtotal) {
     "SELECT * FROM coupons WHERE code = ? AND is_active = 1 LIMIT 1",
     [String(code).toUpperCase()],
   );
-  if (!coupon) return { valid: false, message: "This coupon code is not valid" };
+  if (!coupon)
+    return { valid: false, message: "This coupon code is not valid" };
   const now = new Date();
   if (coupon.starts_at && new Date(coupon.starts_at) > now) {
     return { valid: false, message: "This coupon is not active yet" };
@@ -151,7 +183,10 @@ async function evaluateCoupon(code, subtotal) {
   if (coupon.expires_at && new Date(coupon.expires_at) < now) {
     return { valid: false, message: "This coupon has expired" };
   }
-  if (coupon.usage_limit !== null && Number(coupon.used_count) >= Number(coupon.usage_limit)) {
+  if (
+    coupon.usage_limit !== null &&
+    Number(coupon.used_count) >= Number(coupon.usage_limit)
+  ) {
     return { valid: false, message: "This coupon has reached its usage limit" };
   }
   if (subtotal < Number(coupon.min_order_amount)) {
@@ -177,9 +212,13 @@ async function evaluateCoupon(code, subtotal) {
 function validateCheckout(input, items) {
   if (!items.length) throw new ApiError("Your cart is empty", 400);
   for (const item of items) {
-    if (!item.isActive) throw new ApiError(`${item.name} is no longer available`, 400);
+    if (!item.isActive)
+      throw new ApiError(`${item.name} is no longer available`, 400);
     if (item.quantity > item.stock) {
-      throw new ApiError(`Only ${item.stock} unit(s) of ${item.name} are available`, 400);
+      throw new ApiError(
+        `Only ${item.stock} unit(s) of ${item.name} are available`,
+        400,
+      );
     }
   }
   return input;
@@ -278,9 +317,10 @@ async function createOrderFromCart(user, input) {
         "INSERT INTO coupon_usage (coupon_id, user_id, order_id, discount_amount) VALUES (?, ?, ?, ?)",
         [coupon.id, user.id, createdOrderId, discount],
       );
-      await connection.execute("UPDATE coupons SET used_count = used_count + 1 WHERE id = ?", [
-        coupon.id,
-      ]);
+      await connection.execute(
+        "UPDATE coupons SET used_count = used_count + 1 WHERE id = ?",
+        [coupon.id],
+      );
     }
 
     if (input.paymentMethod === "cod") {
@@ -289,7 +329,9 @@ async function createOrderFromCart(user, input) {
          VALUES (?, ?, 'cod', ?, 'INR', 'pending', 'cod')`,
         [createdOrderId, user.id, totalAmount],
       );
-      await connection.execute("DELETE FROM cart_items WHERE cart_id = ?", [cart.cart.id]);
+      await connection.execute("DELETE FROM cart_items WHERE cart_id = ?", [
+        cart.cart.id,
+      ]);
     }
     return createdOrderId;
   });
@@ -300,7 +342,8 @@ async function createOrderFromCart(user, input) {
 
 async function attachGatewayOrder(order) {
   if (order.paymentMethod === "cod") return { type: "cod" };
-  if (order.paymentStatus === "paid") return { type: "already_paid", orderId: order.id };
+  if (order.paymentStatus === "paid")
+    return { type: "already_paid", orderId: order.id };
 
   if (order.paymentMethod === "razorpay") {
     if (!isRazorpayConfigured()) {
@@ -312,10 +355,10 @@ async function attachGatewayOrder(order) {
       notes: { orderId: String(order.id), orderNumber: order.orderNumber },
     });
     await transaction(async (connection) => {
-      await connection.execute("UPDATE orders SET gateway_order_id = ? WHERE id = ?", [
-        gatewayOrder.id,
-        order.id,
-      ]);
+      await connection.execute(
+        "UPDATE orders SET gateway_order_id = ? WHERE id = ?",
+        [gatewayOrder.id, order.id],
+      );
       await connection.execute(
         `INSERT INTO payments (order_id, user_id, gateway, gateway_order_id, amount, currency, status)
          VALUES (?, ?, 'razorpay', ?, ?, 'INR', 'created')`,
@@ -348,7 +391,8 @@ async function attachGatewayOrder(order) {
         503,
       );
     }
-    const gatewayOrderId = `${order.orderNumber}-${Date.now().toString(36)}`.slice(0, 45);
+    const gatewayOrderId =
+      `${order.orderNumber}-${Date.now().toString(36)}`.slice(0, 45);
     const returnUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/account/orders/${order.id}?gateway=cashfree&order_id=${gatewayOrderId}`;
     const gatewayOrder = await cashfreeService.createOrder({
       orderId: gatewayOrderId,
@@ -362,10 +406,10 @@ async function attachGatewayOrder(order) {
       returnUrl,
     });
     await transaction(async (connection) => {
-      await connection.execute("UPDATE orders SET gateway_order_id = ? WHERE id = ?", [
-        gatewayOrderId,
-        order.id,
-      ]);
+      await connection.execute(
+        "UPDATE orders SET gateway_order_id = ? WHERE id = ?",
+        [gatewayOrderId, order.id],
+      );
       await connection.execute(
         `INSERT INTO payments (order_id, user_id, gateway, gateway_order_id, amount, currency, status, raw_response)
          VALUES (?, ?, 'cashfree', ?, ?, 'INR', 'created', ?)`,
@@ -374,7 +418,9 @@ async function attachGatewayOrder(order) {
           order.userId,
           gatewayOrderId,
           order.totalAmount,
-          JSON.stringify({ environment: process.env.CASHFREE_ENV || "sandbox" }),
+          JSON.stringify({
+            environment: process.env.CASHFREE_ENV || "sandbox",
+          }),
         ],
       );
     });
@@ -401,9 +447,10 @@ async function markOrderPaid({
   rawResponse,
 }) {
   return transaction(async (connection) => {
-    const [orders] = await connection.execute("SELECT * FROM orders WHERE id = ? FOR UPDATE", [
-      orderId,
-    ]);
+    const [orders] = await connection.execute(
+      "SELECT * FROM orders WHERE id = ? FOR UPDATE",
+      [orderId],
+    );
     const order = orders[0];
     if (!order) throw new ApiError("Order not found", 404);
     if (order.payment_status === "paid") {
@@ -455,25 +502,35 @@ async function markOrderPaid({
       );
     }
     if (order.user_id) {
-      const [carts] = await connection.execute("SELECT id FROM carts WHERE user_id = ? LIMIT 1", [
-        order.user_id,
-      ]);
+      const [carts] = await connection.execute(
+        "SELECT id FROM carts WHERE user_id = ? LIMIT 1",
+        [order.user_id],
+      );
       if (carts[0]) {
-        await connection.execute("DELETE FROM cart_items WHERE cart_id = ?", [carts[0].id]);
+        await connection.execute("DELETE FROM cart_items WHERE cart_id = ?", [
+          carts[0].id,
+        ]);
       }
     }
-    const [updatedRows] = await connection.execute("SELECT * FROM orders WHERE id = ?", [orderId]);
+    const [updatedRows] = await connection.execute(
+      "SELECT * FROM orders WHERE id = ?",
+      [orderId],
+    );
     return { order: orderRow(updatedRows[0]), alreadyPaid: false };
   });
 }
 
 async function getOrderWithItems(orderId, user = null) {
-  const raw = await queryOne("SELECT * FROM orders WHERE id = ? LIMIT 1", [orderId]);
-  if (!raw) return null;
-  if (user && user.role !== "admin" && Number(raw.user_id) !== Number(user.id)) return null;
-  const itemRows = await query("SELECT * FROM order_items WHERE order_id = ? ORDER BY id", [
+  const raw = await queryOne("SELECT * FROM orders WHERE id = ? LIMIT 1", [
     orderId,
   ]);
+  if (!raw) return null;
+  if (user && user.role !== "admin" && Number(raw.user_id) !== Number(user.id))
+    return null;
+  const itemRows = await query(
+    "SELECT * FROM order_items WHERE order_id = ? ORDER BY id",
+    [orderId],
+  );
   const paymentRows = await query(
     "SELECT * FROM payments WHERE order_id = ? ORDER BY created_at DESC",
     [orderId],

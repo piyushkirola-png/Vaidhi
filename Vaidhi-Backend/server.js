@@ -25,7 +25,8 @@ app.use(
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      if (!origin || allowedOrigins.includes(origin))
+        return callback(null, true);
       return callback(new Error(`Origin ${origin} is not allowed by CORS`));
     },
     credentials: true,
@@ -89,8 +90,15 @@ app.patch("/api/profile", requireAuth, authController.updateProfile);
 app.get("/api/addresses", requireAuth, customerController.listAddresses);
 app.post("/api/addresses", requireAuth, customerController.createAddress);
 app.delete("/api/addresses", requireAuth, customerController.deleteAddress);
-app.get("/api/settings", require("./src/controllers/contact.controller").getPublicSettings);
-app.post("/api/reviews", requireAuth, require("./src/controllers/contact.controller").createReview);
+app.get(
+  "/api/settings",
+  require("./src/controllers/contact.controller").getPublicSettings,
+);
+app.post(
+  "/api/reviews",
+  requireAuth,
+  require("./src/controllers/contact.controller").createReview,
+);
 app.post(
   "/api/upload",
   requireAuth,
@@ -108,7 +116,8 @@ async function bootstrap() {
     try {
       await queryOne("SELECT 1 FROM users LIMIT 1");
     } catch (error) {
-      if (["ER_NO_SUCH_TABLE", "ER_BAD_DB_ERROR"].includes(error.code)) needsSchema = true;
+      if (["ER_NO_SUCH_TABLE", "ER_BAD_DB_ERROR"].includes(error.code))
+        needsSchema = true;
       else throw error;
     }
     if (needsSchema && process.env.AUTO_INIT_DB !== "false") {

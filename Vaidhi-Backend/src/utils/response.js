@@ -15,7 +15,8 @@ function failure(res, message, status = 400, details = null) {
 }
 
 function asyncHandler(handler) {
-  return (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
+  return (req, res, next) =>
+    Promise.resolve(handler(req, res, next)).catch(next);
 }
 
 module.exports = { ApiError, success, failure, asyncHandler };

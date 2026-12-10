@@ -1,5 +1,8 @@
 const crypto = require("node:crypto");
-const { cashfreeConfig, isCashfreeConfigured } = require("../config/payment.config");
+const {
+  cashfreeConfig,
+  isCashfreeConfigured,
+} = require("../config/payment.config");
 
 async function cashfreeFetch(pathname, options = {}) {
   const { clientId, clientSecret, baseUrl } = cashfreeConfig();

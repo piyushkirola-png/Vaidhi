@@ -12,7 +12,8 @@ export const wishlistService = {
   get: () => api.get("/wishlist"),
   add: (productId) => api.post("/wishlist", { productId }),
   remove: (productId) => api.delete(`/wishlist?productId=${productId}`),
-  moveToCart: (productId) => api.post("/wishlist", { productId, moveToCart: true }),
+  moveToCart: (productId) =>
+    api.post("/wishlist", { productId, moveToCart: true }),
 };
 
 export default cartService;

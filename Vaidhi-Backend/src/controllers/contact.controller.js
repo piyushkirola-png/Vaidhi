@@ -8,14 +8,22 @@ const createMessage = [
     const input = req.validated;
     const result = await query(
       "INSERT INTO contact_messages (name, email, phone, subject, message) VALUES (?, ?, ?, ?, ?)",
-      [input.name, input.email, input.phone || null, input.subject || null, input.message],
+      [
+        input.name,
+        input.email,
+        input.phone || null,
+        input.subject || null,
+        input.message,
+      ],
     );
     return success(res, { id: result.insertId }, 201);
   }),
 ];
 
 const listMessages = asyncHandler(async (_req, res) => {
-  const rows = await query("SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT 200");
+  const rows = await query(
+    "SELECT * FROM contact_messages ORDER BY created_at DESC LIMIT 200",
+  );
   return success(res, {
     messages: rows.map((row) => ({
       id: row.id,
@@ -48,7 +56,9 @@ const updateMessage = [
 const getPublicSettings = asyncHandler(async (_req, res) => {
   const rows = await query("SELECT setting_key, setting_value FROM settings");
   return success(res, {
-    settings: Object.fromEntries(rows.map((row) => [row.setting_key, row.setting_value || ""])),
+    settings: Object.fromEntries(
+      rows.map((row) => [row.setting_key, row.setting_value || ""]),
+    ),
   });
 });
 
@@ -78,12 +88,15 @@ const createReview = [
       [input.productId],
     );
     const rating = Math.round(Number(aggregate.rating) * 100) / 100;
-    await query("UPDATE products SET rating = ?, review_count = ? WHERE id = ?", [
+    await query(
+      "UPDATE products SET rating = ?, review_count = ? WHERE id = ?",
+      [rating, Number(aggregate.count), input.productId],
+    );
+    return success(res, {
+      reviewed: true,
       rating,
-      Number(aggregate.count),
-      input.productId,
-    ]);
-    return success(res, { reviewed: true, rating, count: Number(aggregate.count) });
+      count: Number(aggregate.count),
+    });
   }),
 ];
 

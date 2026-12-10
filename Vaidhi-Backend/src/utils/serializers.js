@@ -80,8 +80,11 @@ function productRow(row) {
     ingredients: row.ingredients,
     weight: row.weight,
     price: Number(row.price),
-    discountPrice: row.discount_price === null ? null : Number(row.discount_price),
-    expiryDate: row.expiry_date ? new Date(row.expiry_date).toISOString().slice(0, 10) : null,
+    discountPrice:
+      row.discount_price === null ? null : Number(row.discount_price),
+    expiryDate: row.expiry_date
+      ? new Date(row.expiry_date).toISOString().slice(0, 10)
+      : null,
     image: assetUrl(row.image),
     shortDescription: row.short_description,
     description: row.description,

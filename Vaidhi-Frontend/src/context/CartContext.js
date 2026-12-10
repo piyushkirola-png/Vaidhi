@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { cartService } from "@/services/cartService";
 import { useAuth } from "./AuthContext";
 
@@ -24,7 +31,10 @@ export function CartProvider({ children }) {
     else setCartCount(0);
   }, [user, refreshCart]);
 
-  const value = useMemo(() => ({ cartCount, refreshCart }), [cartCount, refreshCart]);
+  const value = useMemo(
+    () => ({ cartCount, refreshCart }),
+    [cartCount, refreshCart],
+  );
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 

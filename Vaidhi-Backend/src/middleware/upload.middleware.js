@@ -19,7 +19,10 @@ const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, uploadDir),
   filename: (_req, file, cb) => {
     const extension = allowed.get(file.mimetype) || ".jpg";
-    cb(null, `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${extension}`);
+    cb(
+      null,
+      `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${extension}`,
+    );
   },
 });
 

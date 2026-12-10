@@ -4,43 +4,55 @@ const { validate, schemas } = require("../utils/validators");
 const { addressRow, publicUser } = require("../utils/serializers");
 
 const listAddresses = asyncHandler(async (req, res) => {
-  const addresses = await query("SELECT * FROM addresses WHERE user_id = ? ORDER BY created_at", [
-    req.user.id,
-  ]);
+  const addresses = await query(
+    "SELECT * FROM addresses WHERE user_id = ? ORDER BY created_at",
+    [req.user.id],
+  );
   return success(res, { addresses: addresses.map(addressRow) });
 });
 
-const createAddress = [validate(schemas.address), asyncHandler(async (req, res) => {
-  const input = req.validated;
-  if (input.isDefault) {
-    await query("UPDATE addresses SET is_default = 0 WHERE user_id = ?", [req.user.id]);
-  }
-  const result = await query(
-    `INSERT INTO addresses (
+const createAddress = [
+  validate(schemas.address),
+  asyncHandler(async (req, res) => {
+    const input = req.validated;
+    if (input.isDefault) {
+      await query("UPDATE addresses SET is_default = 0 WHERE user_id = ?", [
+        req.user.id,
+      ]);
+    }
+    const result = await query(
+      `INSERT INTO addresses (
       user_id, full_name, phone, email, house_no, street, address_line,
       city, state, pincode, is_default
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      req.user.id,
-      input.fullName,
-      input.phone,
-      input.email || null,
-      input.houseNo || null,
-      input.street,
-      input.addressLine || null,
-      input.city,
-      input.state,
-      input.pincode,
-      input.isDefault ? 1 : 0,
-    ],
-  );
-  const address = await queryOne("SELECT * FROM addresses WHERE id = ?", [result.insertId]);
-  return success(res, { address: addressRow(address) }, 201);
-})];
+      [
+        req.user.id,
+        input.fullName,
+        input.phone,
+        input.email || null,
+        input.houseNo || null,
+        input.street,
+        input.addressLine || null,
+        input.city,
+        input.state,
+        input.pincode,
+        input.isDefault ? 1 : 0,
+      ],
+    );
+    const address = await queryOne("SELECT * FROM addresses WHERE id = ?", [
+      result.insertId,
+    ]);
+    return success(res, { address: addressRow(address) }, 201);
+  }),
+];
 
 const deleteAddress = asyncHandler(async (req, res) => {
   const id = Number(req.query.id);
-  if (id) await query("DELETE FROM addresses WHERE id = ? AND user_id = ?", [id, req.user.id]);
+  if (id)
+    await query("DELETE FROM addresses WHERE id = ? AND user_id = ?", [
+      id,
+      req.user.id,
+    ]);
   return success(res, { deleted: true });
 });
 
@@ -78,13 +90,17 @@ const listCustomers = asyncHandler(async (req, res) => {
 });
 
 const getCustomer = asyncHandler(async (req, res) => {
-  const user = await queryOne("SELECT * FROM users WHERE id = ? LIMIT 1", [req.params.id]);
+  const user = await queryOne("SELECT * FROM users WHERE id = ? LIMIT 1", [
+    req.params.id,
+  ]);
   if (!user) return success(res, { customer: null }, 404);
   const orderRows = await query(
     "SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC",
     [user.id],
   );
-  const addresses = await query("SELECT * FROM addresses WHERE user_id = ?", [user.id]);
+  const addresses = await query("SELECT * FROM addresses WHERE user_id = ?", [
+    user.id,
+  ]);
   const { orderRow } = require("../utils/serializers");
   return success(res, {
     customer: publicUser(user),
@@ -95,8 +111,13 @@ const getCustomer = asyncHandler(async (req, res) => {
 
 const updateCustomer = asyncHandler(async (req, res) => {
   const { isActive } = req.body;
-  await query("UPDATE users SET is_active = ? WHERE id = ?", [isActive ? 1 : 0, req.params.id]);
-  const user = await queryOne("SELECT * FROM users WHERE id = ?", [req.params.id]);
+  await query("UPDATE users SET is_active = ? WHERE id = ?", [
+    isActive ? 1 : 0,
+    req.params.id,
+  ]);
+  const user = await queryOne("SELECT * FROM users WHERE id = ?", [
+    req.params.id,
+  ]);
   return success(res, { customer: publicUser(user) });
 });
 

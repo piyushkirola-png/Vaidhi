@@ -14,11 +14,15 @@ const dashboard = asyncHandler(async (_req, res) => {
       SUM(CASE WHEN order_status = 'delivered' THEN 1 ELSE 0 END) AS delivered_orders
      FROM orders`,
   );
-  const productStats = await queryOne("SELECT COUNT(*) AS total_products FROM products");
+  const productStats = await queryOne(
+    "SELECT COUNT(*) AS total_products FROM products",
+  );
   const customerStats = await queryOne(
     "SELECT COUNT(*) AS total_customers FROM users WHERE role = 'customer'",
   );
-  const recentRows = await query("SELECT * FROM orders ORDER BY created_at DESC LIMIT 8");
+  const recentRows = await query(
+    "SELECT * FROM orders ORDER BY created_at DESC LIMIT 8",
+  );
   const dailyRows = await query(
     `SELECT DATE(created_at) AS day,
       COALESCE(SUM(CASE WHEN payment_status = 'paid'
@@ -63,7 +67,10 @@ const dashboard = asyncHandler(async (_req, res) => {
     },
     recentOrders: recentRows.map(orderRow),
     sales,
-    statusBreakdown: statusRows.map((row) => ({ status: row.status, value: Number(row.value) })),
+    statusBreakdown: statusRows.map((row) => ({
+      status: row.status,
+      value: Number(row.value),
+    })),
     lowStock,
   });
 });
@@ -77,7 +84,9 @@ const listOrders = asyncHandler(async (req, res) => {
     values.push(status);
   }
   if (search) {
-    conditions.push("(order_number LIKE ? OR customer_name LIKE ? OR customer_email LIKE ?)");
+    conditions.push(
+      "(order_number LIKE ? OR customer_name LIKE ? OR customer_email LIKE ?)",
+    );
     values.push(`%${search}%`, `%${search}%`, `%${search}%`);
   }
   const rows = await query(
@@ -99,9 +108,10 @@ const updateOrder = [
   asyncHandler(async (req, res) => {
     const input = req.validated;
     const updated = await transaction(async (connection) => {
-      const [rows] = await connection.execute("SELECT * FROM orders WHERE id = ? FOR UPDATE", [
-        req.params.id,
-      ]);
+      const [rows] = await connection.execute(
+        "SELECT * FROM orders WHERE id = ? FOR UPDATE",
+        [req.params.id],
+      );
       const current = rows[0];
       if (!current) throw new ApiError("Order not found", 404);
       const nextOrderStatus = input.orderStatus || current.order_status;
@@ -127,17 +137,19 @@ const updateOrder = [
       }
       if (input.orderStatus === "refunded") {
         nextPaymentStatus = "refunded";
-        await connection.execute("UPDATE payments SET status = 'refunded' WHERE order_id = ?", [
-          current.id,
-        ]);
+        await connection.execute(
+          "UPDATE payments SET status = 'refunded' WHERE order_id = ?",
+          [current.id],
+        );
       }
       await connection.execute(
         "UPDATE orders SET order_status = ?, payment_status = ? WHERE id = ?",
         [nextOrderStatus, nextPaymentStatus, current.id],
       );
-      const [updatedRows] = await connection.execute("SELECT * FROM orders WHERE id = ?", [
-        current.id,
-      ]);
+      const [updatedRows] = await connection.execute(
+        "SELECT * FROM orders WHERE id = ?",
+        [current.id],
+      );
       return orderRow(updatedRows[0]);
     });
     return success(res, { order: updated });
@@ -163,7 +175,9 @@ const listPayments = asyncHandler(async (_req, res) => {
 const getSettings = asyncHandler(async (_req, res) => {
   const rows = await query("SELECT setting_key, setting_value FROM settings");
   return success(res, {
-    settings: Object.fromEntries(rows.map((row) => [row.setting_key, row.setting_value || ""])),
+    settings: Object.fromEntries(
+      rows.map((row) => [row.setting_key, row.setting_value || ""]),
+    ),
   });
 });
 

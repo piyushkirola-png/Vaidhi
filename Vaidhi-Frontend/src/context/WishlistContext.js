@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { wishlistService } from "@/services/cartService";
 import { useAuth } from "./AuthContext";
 
@@ -28,11 +35,16 @@ export function WishlistProvider({ children }) {
     () => ({ wishlistIds, refreshWishlist }),
     [wishlistIds, refreshWishlist],
   );
-  return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;
+  return (
+    <WishlistContext.Provider value={value}>
+      {children}
+    </WishlistContext.Provider>
+  );
 }
 
 export function useWishlist() {
   const context = useContext(WishlistContext);
-  if (!context) throw new Error("useWishlist must be used within WishlistProvider");
+  if (!context)
+    throw new Error("useWishlist must be used within WishlistProvider");
   return context;
 }

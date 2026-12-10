@@ -21,7 +21,9 @@ export default function AdminLayout({ children }) {
       <div className="fixed inset-0 z-[120] grid place-items-center bg-deep text-gold">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-8 w-8 animate-spin" />
-          <p className="text-sm text-lightgold">Verifying administrator access…</p>
+          <p className="text-sm text-lightgold">
+            Verifying administrator access…
+          </p>
         </div>
       </div>
     );

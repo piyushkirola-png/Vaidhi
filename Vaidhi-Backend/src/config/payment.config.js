@@ -6,7 +6,8 @@ function razorpayConfig() {
     keySecret: process.env.RAZORPAY_KEY_SECRET || "",
     webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET || "",
     merchantVpa: process.env.RAZORPAY_MERCHANT_VPA || "",
-    merchantName: process.env.RAZORPAY_MERCHANT_NAME || "VAIDHI ENTERPRISES Makhana Co.",
+    merchantName:
+      process.env.RAZORPAY_MERCHANT_NAME || "VAIDHI ENTERPRISES Makhana Co.",
     environment: process.env.RAZORPAY_ENV || "test",
   };
 }

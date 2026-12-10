@@ -68,7 +68,7 @@ const schemas = {
     isActive: z.boolean().optional(),
   }),
   product: z.object({
-    name: z.string().trim().min(2).max(180),
+    name: z.string().trim().min(2).max(1000),
     slug: z.string().max(200).optional().or(z.literal("")),
     categoryId: z.coerce.number().int().positive().nullable().optional(),
     ingredients: optionalText(3000),
@@ -86,7 +86,7 @@ const schemas = {
     isActive: z.boolean().optional(),
   }),
   productUpdate: z.object({
-    name: z.string().trim().min(2).max(180).optional(),
+    name: z.string().trim().min(2).max(1000).optional(),
     slug: z.string().max(200).optional(),
     categoryId: z.coerce.number().int().positive().nullable().optional(),
     ingredients: optionalText(3000),
@@ -121,7 +121,9 @@ const schemas = {
   }),
   checkout: z.object({
     fullName: z.string().trim().min(2).max(120),
-    phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
+    phone: z
+      .string()
+      .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
     email: email,
     houseNo: optionalText(120),
     street: z.string().trim().min(3).max(255),
@@ -143,7 +145,7 @@ const schemas = {
     name: z.string().trim().min(2).max(120),
     email,
     phone: z.string().max(20).optional().or(z.literal("")),
-    subject: z.string().max(180).optional().or(z.literal("")),
+    subject: z.string().max(1000).optional().or(z.literal("")),
     message: z.string().trim().min(10).max(5000),
   }),
   coupon: z.object({
@@ -170,9 +172,19 @@ const schemas = {
   }),
   orderUpdate: z.object({
     orderStatus: z
-      .enum(["pending", "confirmed", "processing", "shipped", "delivered", "cancelled", "refunded"])
+      .enum([
+        "pending",
+        "confirmed",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "refunded",
+      ])
       .optional(),
-    paymentStatus: z.enum(["pending", "created", "paid", "failed", "refunded"]).optional(),
+    paymentStatus: z
+      .enum(["pending", "created", "paid", "failed", "refunded"])
+      .optional(),
   }),
   settings: z.object({ values: z.record(z.string(), z.string().max(3000)) }),
   messageUpdate: z.object({

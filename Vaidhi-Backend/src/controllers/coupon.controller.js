@@ -31,8 +31,12 @@ function mysqlDate(value) {
 const validateCoupon = [
   validate(schemas.couponValidation),
   asyncHandler(async (req, res) => {
-    const result = await evaluateCoupon(req.validated.code, req.validated.subtotal);
-    if (!result.valid) return success(res, { valid: false, message: result.message });
+    const result = await evaluateCoupon(
+      req.validated.code,
+      req.validated.subtotal,
+    );
+    if (!result.valid)
+      return success(res, { valid: false, message: result.message });
     return success(res, {
       valid: true,
       code: result.coupon.code,
@@ -68,7 +72,9 @@ const createCoupon = [
         input.isActive === false ? 0 : 1,
       ],
     );
-    const coupon = await queryOne("SELECT * FROM coupons WHERE id = ?", [result.insertId]);
+    const coupon = await queryOne("SELECT * FROM coupons WHERE id = ?", [
+      result.insertId,
+    ]);
     return success(res, { coupon: couponRow(coupon) }, 201);
   }),
 ];
@@ -103,9 +109,14 @@ const updateCoupon = [
     }
     if (updates.length) {
       values.push(req.params.id);
-      await query(`UPDATE coupons SET ${updates.join(", ")} WHERE id = ?`, values);
+      await query(
+        `UPDATE coupons SET ${updates.join(", ")} WHERE id = ?`,
+        values,
+      );
     }
-    const coupon = await queryOne("SELECT * FROM coupons WHERE id = ?", [req.params.id]);
+    const coupon = await queryOne("SELECT * FROM coupons WHERE id = ?", [
+      req.params.id,
+    ]);
     return success(res, { coupon: couponRow(coupon) });
   }),
 ];
