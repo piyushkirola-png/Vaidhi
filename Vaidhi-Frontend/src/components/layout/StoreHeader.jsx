@@ -18,7 +18,7 @@ import { classNames } from "@/utils/helpers";
 const links = [
   { href: "/", label: "Home" },
   { href: "/products", label: "Shop" },
-  { href: "/about", label: "Our Story" },
+  { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
 ];
 

@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
-import { Mail, MapPin, Phone, Send } from "lucide-react";
+import { Mail, MapPin, Phone, Send, MessageCircle } from "lucide-react";
 import { Button, Input, PageHero, Textarea } from "@/components/ui";
 import { api } from "@/utils/helpers";
 import { useApp } from "@/context/Providers";
+
 export default function ContactPage() {
   const { notify } = useApp();
   const [form, setForm] = useState({
@@ -14,6 +15,7 @@ export default function ContactPage() {
     message: "",
   });
   const [loading, setLoading] = useState(false);
+
   async function submit(event) {
     event.preventDefault();
     setLoading(true);
@@ -30,6 +32,7 @@ export default function ContactPage() {
       setLoading(false);
     }
   }
+
   return (
     <>
       <PageHero
@@ -46,9 +49,14 @@ export default function ContactPage() {
             Our care team is available Monday to Saturday, 9:00 AM – 6:00 PM
             IST.
           </p>
+          
           <div className="mt-8 space-y-5">
             {[
-              { icon: Phone, title: "Call us", text: "+91 9470432601" },
+              { 
+                icon: Phone, 
+                title: "Order Related Enquiry", 
+                text: "Himanshu Kumar: +91 8882492576, +91 7859022259" 
+              },
               {
                 icon: Mail,
                 title: "Email us",
@@ -56,8 +64,8 @@ export default function ContactPage() {
               },
               {
                 icon: MapPin,
-                title: "Visit us",
-                text: "E/310 Naharpur Road, Gurugram",
+                title: "Production Address",
+                text: "Vill- Bankipur, Post- Kishanpur, PS- Kalyanpur, Dist- Samastipur, Pin- 848301",
               },
             ].map((item) => (
               <div
@@ -69,15 +77,23 @@ export default function ContactPage() {
                 </span>
                 <div>
                   <p className="font-semibold text-emerald">{item.title}</p>
-                  <p className="mt-1 text-sm text-slate-600">{item.text}</p>
+                  <p className="mt-1 text-sm text-slate-600 leading-relaxed">{item.text}</p>
                 </div>
               </div>
             ))}
           </div>
+
+          <div className="mt-6 rounded-2xl bg-emerald/5 p-5 text-sm text-slate-600 border border-emerald/10">
+            <p className="font-semibold text-emerald flex items-center gap-2 mb-1">
+              <MessageCircle className="h-4 w-4" /> Customer Feedback
+            </p>
+            <p>Please feel free to give us a chance to help, answer your queries, and work on your feedback.</p>
+          </div>
         </div>
+
         <form
           onSubmit={(event) => void submit(event)}
-          className="rounded-3xl border border-emerald/10 bg-white p-6 card-shadow md:p-8"
+          className="rounded-3xl border border-emerald/10 bg-white p-6 card-shadow md:p-8 h-fit"
         >
           <h2 className="font-display text-2xl text-emerald">Send a message</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -95,7 +111,7 @@ export default function ContactPage() {
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
             <Input
-              label="Phone"
+              label="Phone (optional)"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
             />
@@ -116,7 +132,7 @@ export default function ContactPage() {
               />
             </div>
           </div>
-          <Button type="submit" loading={loading} size="lg" className="mt-6">
+          <Button type="submit" loading={loading} size="lg" className="mt-6 w-full sm:w-auto">
             <Send className="h-4 w-4" /> Send message
           </Button>
         </form>
