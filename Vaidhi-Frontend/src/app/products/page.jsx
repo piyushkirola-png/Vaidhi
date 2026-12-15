@@ -153,22 +153,6 @@ function ShopBrowser() {
       />
       <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8">
         <div className="flex flex-col gap-4 border-b border-emerald/10 pb-6 md:flex-row md:items-center md:justify-between">
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              updateUrl(category, search);
-              void loadProducts();
-            }}
-            className="relative w-full md:max-w-md"
-          >
-            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search classic, peri peri, caramel…"
-              className="w-full rounded-full border border-emerald/15 bg-white py-3 pl-11 pr-4 text-sm"
-            />
-          </form>
           <div className="flex items-center gap-3">
             <button
               onClick={() => setFiltersOpen(true)}

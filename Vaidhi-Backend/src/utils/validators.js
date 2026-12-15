@@ -77,6 +77,7 @@ const schemas = {
     discountPrice: z.coerce.number().nonnegative().nullable().optional(),
     expiryDate: z.string().optional().nullable(),
     image: optionalText(2000),
+    images: z.array(z.string().max(2000)).max(4).optional(),
     shortDescription: optionalText(1000),
     description: optionalText(20000),
     careInstructions: optionalText(5000),
@@ -97,6 +98,7 @@ const schemas = {
     discountPrice: z.coerce.number().nonnegative().nullable().optional(),
     expiryDate: z.string().optional().nullable(),
     image: optionalText(2000),
+    images: z.array(z.string().max(2000)).max(4).optional(),
     shortDescription: optionalText(1000),
     description: optionalText(20000),
     careInstructions: optionalText(5000),
@@ -200,6 +202,32 @@ const schemas = {
     paymentStatus: z
       .enum(["pending", "created", "paid", "failed", "refunded"])
       .optional(),
+  }),
+  bulkEnquiry: z.object({
+    name: z.string().trim().min(2).max(120),
+    email,
+    phone: z
+      .string()
+      .trim()
+      .regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
+    company: optionalText(190),
+    gstin: optionalText(40),
+    city: optionalText(100),
+    quantity: optionalText(80),
+    message: optionalText(5000),
+    items: z
+      .array(
+        z.object({
+          productId: z.coerce.number().int().positive(),
+          quantity: z.coerce.number().int().min(1).max(999999),
+        }),
+      )
+      .max(50)
+      .optional(),
+  }),
+  bulkEnquiryUpdate: z.object({
+    id: z.coerce.number().int().positive(),
+    status: z.enum(["new", "contacted", "quoted", "closed"]),
   }),
   settings: z.object({ values: z.record(z.string(), z.string().max(3000)) }),
   messageUpdate: z.object({

@@ -24,7 +24,7 @@ export default function ProductDetailPage() {
     try {
       const data = await productService.getBySlug(slug);
       setProduct(data.product);
-      setImages((data.images || []).map((image) => image.url));
+      setImages(data.images || []);
       setReviews(data.reviews || []);
       if (data.product?.categorySlug) {
         const relatedData = await productService.list({

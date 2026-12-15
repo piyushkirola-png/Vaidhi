@@ -77,6 +77,7 @@ app.use("/api/orders", require("./src/routes/order.routes"));
 app.use("/api/payments", require("./src/routes/payment.routes"));
 app.use("/api/coupons", require("./src/routes/coupon.routes"));
 app.use("/api/contact", require("./src/routes/contact.routes"));
+app.use("/api/bulk-enquiry", require("./src/routes/bulk.routes"));
 app.use("/api/customers", require("./src/routes/customer.routes"));
 app.use("/api/admin", require("./src/routes/admin.routes"));
 app.use("/api/webhooks", require("./src/routes/webhook.routes"));

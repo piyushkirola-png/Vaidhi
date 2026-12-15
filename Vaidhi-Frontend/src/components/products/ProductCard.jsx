@@ -85,15 +85,15 @@ export function ProductCard({ product }) {
         </Link>
         <div className="absolute left-3 top-3 flex flex-col gap-1.5">
           {discount > 0 && (
-            <Badge className="bg-gold text-deep">{discount}% OFF</Badge>
+            <Badge className="bg-gold px-2.5 py-1 text-sm font-bold text-deep">
+              {discount}% OFF
+            </Badge>
           )}
           {product.isBestSelling && (
             <Badge className="bg-emerald text-white">Bestseller</Badge>
           )}
           {Number(product.moq || 1) > 1 && (
-            <Badge className="bg-brown text-cream">
-              Min. {product.moq}
-            </Badge>
+            <Badge className="bg-brown text-cream">Min. {product.moq}</Badge>
           )}
         </div>
         <button
@@ -142,11 +142,11 @@ export function ProductCard({ product }) {
         </p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-4">
           <div>
-            <span className="text-lg font-bold text-emerald">
+            <span className="text-xl font-bold text-emerald">
               {formatPrice(finalPrice)}
             </span>
             {discount > 0 && (
-              <span className="ml-2 text-xs text-slate-400 line-through">
+              <span className="ml-2 text-sm font-semibold text-slate-500 line-through">
                 {formatPrice(product.price)}
               </span>
             )}

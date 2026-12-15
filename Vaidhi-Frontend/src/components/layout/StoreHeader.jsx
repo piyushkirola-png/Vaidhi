@@ -7,36 +7,39 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Search,
   ShoppingBag,
   User,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/context/Providers";
 import { classNames } from "@/utils/helpers";
+import { productService } from "@/services/productService";
 
 const links = [
   { href: "/", label: "Home" },
   { href: "/products", label: "Shop" },
+  { href: "/bulk-enquiry", label: "Bulk Enquiry" },
   { href: "/about", label: "About Us" },
   { href: "/contact", label: "Contact" },
 ];
 
 export function Logo({ light = false }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5">
+    <Link href="/" className="flex items-center gap-3">
       <Image
         src="/logo.png"
         alt="VAIDHI ENTERPRISES"
-        width={40}
-        height={40}
-        className="h-10 w-10 rounded-full object-contain"
+        width={44}
+        height={44}
+        className="h-11 w-11 rounded-full object-contain"
         priority
       />
-      <span className="leading-none">
+      <span className="leading-tight">
         <span
           className={classNames(
-            "block text-[10px] font-semibold uppercase tracking-[0.35em]",
+            "block font-display text-[13px] font-semibold uppercase tracking-[0.28em]",
             light ? "text-lightgold" : "text-brown",
           )}
         >
@@ -44,14 +47,126 @@ export function Logo({ light = false }) {
         </span>
         <span
           className={classNames(
-            "font-display text-xl tracking-wide",
-            light ? "text-cream" : "text-emerald",
+            "mt-0.5 block text-[9px] font-medium uppercase tracking-[0.32em]",
+            light ? "text-cream/70" : "text-emerald/70",
           )}
         >
-          Makhana Co.
+          All Products, One Destination
         </span>
       </span>
     </Link>
+  );
+}
+
+function SearchBar() {
+  const router = useRouter();
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const boxRef = useRef(null);
+
+  useEffect(() => {
+    function handleClick(e) {
+      if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+
+  useEffect(() => {
+    if (!query.trim()) {
+      setResults([]);
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    setLoading(true);
+    const timer = setTimeout(() => {
+      productService
+        .list({ search: query.trim(), limit: 5 })
+        .then((data) => {
+          if (active) setResults(data.products || []);
+        })
+        .catch(() => {
+          if (active) setResults([]);
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [query]);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!query.trim()) return;
+    setOpen(false);
+    router.push(`/products?search=${encodeURIComponent(query.trim())}`);
+  }
+
+  return (
+    <div ref={boxRef} className="relative hidden lg:block">
+      <form onSubmit={handleSubmit} className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald/60" />
+        <input
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          placeholder="Search products..."
+          className="w-44 rounded-full border border-emerald/20 bg-white py-2 pl-9 pr-3 text-sm text-emerald placeholder:text-emerald/40 focus:w-60 transition-all"
+        />
+      </form>
+      {open && query.trim() && (
+        <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-emerald/10 bg-white p-2 shadow-xl">
+          {loading ? (
+            <p className="px-3 py-2 text-xs text-slate-500">Searching...</p>
+          ) : results.length > 0 ? (
+            <>
+              {results.map((product) => (
+                <Link
+                  key={product.id}
+                  href={`/products/${product.slug}`}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-cream"
+                >
+                  {product.images?.[0] && (
+                    <Image
+                      src={product.images[0]}
+                      alt={product.name}
+                      width={36}
+                      height={36}
+                      className="h-9 w-9 rounded-lg object-cover"
+                    />
+                  )}
+                  <span className="flex-1 truncate text-sm text-emerald">
+                    {product.name}
+                  </span>
+                  <span className="text-xs font-semibold text-brown">
+                    ₹{product.price}
+                  </span>
+                </Link>
+              ))}
+              <Link
+                href={`/products?search=${encodeURIComponent(query.trim())}`}
+                onClick={() => setOpen(false)}
+                className="mt-1 block rounded-xl bg-emerald px-3 py-2 text-center text-xs font-semibold text-white hover:bg-forest"
+              >
+                Show All Results
+              </Link>
+            </>
+          ) : (
+            <p className="px-3 py-2 text-xs text-slate-500">No products found.</p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -72,16 +187,26 @@ export function StoreHeader() {
 
   return (
     <header className="sticky top-0 z-50">
-      <div className="bg-deep px-4 py-2 text-center text-[11px] tracking-wide text-lightgold">
-        Complimentary shipping above ₹499{" "}
-        <span className="mx-2 text-gold">✦</span> Use code
-        <span className="ml-1 font-semibold text-gold">WELCOME10</span> for 10%
-        off
+      <div className="overflow-hidden bg-deep py-2 text-[11px] tracking-wide text-lightgold">
+        <div className="animate-marquee flex w-max whitespace-nowrap">
+          <span className="px-4">
+            Complimentary shipping above ₹499 ✦ Use code
+            <span className="ml-1 font-semibold text-gold">WELCOME10</span> for
+            10% off ✦ All Products, One Destination ✦ VAIDHI ENTERPRISES ✦
+            Farm-direct from Mithilanchal, Bihar
+          </span>
+          <span className="px-4">
+            Complimentary shipping above ₹499 ✦ Use code
+            <span className="ml-1 font-semibold text-gold">WELCOME10</span> for
+            10% off ✦ All Products, One Destination ✦ VAIDHI ENTERPRISES ✦
+            Farm-direct from Mithilanchal, Bihar
+          </span>
+        </div>
       </div>
       <div className="border-b border-emerald/10 bg-cream/95 backdrop-blur-md">
-        <div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between px-4 lg:px-8">
+        <div className="mx-auto flex h-[78px] max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
           <Logo />
-          <nav className="hidden items-center gap-8 md:flex">
+          <nav className="hidden items-center gap-6 xl:flex">
             {links.map((link) => (
               <Link
                 key={link.href}
@@ -99,6 +224,7 @@ export function StoreHeader() {
             ))}
           </nav>
           <div className="flex items-center gap-1.5">
+            <SearchBar />
             <Link
               href="/wishlist"
               className="relative rounded-full p-2.5 text-emerald transition hover:bg-emerald/5"
@@ -182,7 +308,7 @@ export function StoreHeader() {
               </Link>
             )}
             <button
-              className="ml-1 rounded-full p-2 text-emerald md:hidden"
+              className="ml-1 rounded-full p-2 text-emerald xl:hidden"
               onClick={() => setMobileOpen((value) => !value)}
               aria-label="Menu"
             >
@@ -195,7 +321,7 @@ export function StoreHeader() {
           </div>
         </div>
         {mobileOpen && (
-          <nav className="border-t border-emerald/10 bg-cream px-4 py-4 md:hidden">
+          <nav className="border-t border-emerald/10 bg-cream px-4 py-4 xl:hidden">
             {links.map((link) => (
               <Link
                 key={link.href}

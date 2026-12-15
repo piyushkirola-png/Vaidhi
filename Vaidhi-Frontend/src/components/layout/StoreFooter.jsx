@@ -1,41 +1,84 @@
 import Link from "next/link";
 import {
+  Facebook,
+  Instagram,
+  Linkedin,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
-  Share2,
-  Video,
 } from "lucide-react";
 import { Logo } from "@/components/layout/StoreHeader";
+
+function WhatsAppIcon({ className = "h-4 w-4" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+    </svg>
+  );
+}
+
 export function StoreFooter() {
   return (
     <footer className="hero-pattern text-lightgold">
       <div className="mx-auto max-w-7xl px-4 py-14 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
-          <div>
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
+          {/* Brand + social */}
+          <div className="lg:col-span-4">
             <Logo light />
-            <p className="mt-5 max-w-xs text-sm leading-7 text-lightgold/70">
-              From the sacred lotus ponds of VAIDHI ENTERPRISES to your table —
+            <p className="mt-5 max-w-sm text-sm leading-7 text-lightgold/70">
+              From the sacred lotus ponds of Mithilanchal, Bihar to your table —
               honest, roasted makhana crafted in small batches and packed with
               care.
             </p>
-            <div className="mt-5 flex gap-3">
-              {[Share2, MessageCircle, Video].map((Icon, index) => (
-                <span
-                  key={index}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-gold/30 text-gold transition hover:bg-gold hover:text-deep"
-                >
-                  <Icon className="h-4 w-4" />
-                </span>
-              ))}
+            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+              100% natural · No preservatives · Gluten free
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a
+                href="https://wa.me/919470432601"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                className="grid h-9 w-9 place-items-center rounded-full border border-gold/30 text-gold transition hover:bg-gold hover:text-deep"
+              >
+                <WhatsAppIcon />
+              </a>
+              <a
+                href="https://www.instagram.com/vaidhimakhanaofficial?jplx=NXA1eGV3NmcwbDd6"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="grid h-9 w-9 place-items-center rounded-full border border-gold/30 text-gold transition hover:bg-gold hover:text-deep"
+              >
+                <Instagram className="h-4 w-4" />
+              </a>
+              <a
+                href="https://www.facebook.com/share/1FUb7WeXD2/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="grid h-9 w-9 place-items-center rounded-full border border-gold/30 text-gold transition hover:bg-gold hover:text-deep"
+              >
+                <Facebook className="h-4 w-4" />
+              </a>
+              <a
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="grid h-9 w-9 place-items-center rounded-full border border-gold/30 text-gold transition hover:bg-gold hover:text-deep"
+              >
+                <Linkedin className="h-4 w-4" />
+              </a>
             </div>
           </div>
-          <div>
+
+          {/* Explore */}
+          <div className="lg:col-span-2">
             <h3 className="font-display text-lg text-cream">Explore</h3>
             <div className="mt-4 flex flex-col gap-2.5 text-sm">
               <Link href="/products" className="hover:text-gold">
-                Shop all makhana
+                Shop all products
               </Link>
               <Link
                 href="/products?bestSelling=true"
@@ -51,25 +94,25 @@ export function StoreFooter() {
               </Link>
             </div>
           </div>
-          <div>
+
+          {/* Customer care */}
+          <div className="lg:col-span-2">
             <h3 className="font-display text-lg text-cream">Customer care</h3>
             <div className="mt-4 flex flex-col gap-2.5 text-sm">
               <Link href="/account" className="hover:text-gold">
                 My account
               </Link>
-              <Link href="/privacy" className="hover:text-gold">
-                Privacy policy
-              </Link>
-              <Link href="/terms" className="hover:text-gold">
-                Terms & conditions
-              </Link>
               <Link href="/shipping-returns" className="hover:text-gold">
-                Shipping & returns
+                Shipping &amp; returns
               </Link>
             </div>
           </div>
-          <div>
-            <h3 className="font-display text-lg text-cream">Visit & talk</h3>
+
+          {/* Visit & talk */}
+          <div className="lg:col-span-4">
+            <h3 className="font-display text-lg text-cream">
+              Visit &amp; talk
+            </h3>
             <div className="mt-4 space-y-3 text-sm text-lightgold/75">
               <p className="flex gap-3">
                 <MapPin className="h-4 w-4 shrink-0 text-gold" /> E/310 Naharpur
@@ -83,24 +126,42 @@ export function StoreFooter() {
                 enterprisesvaidhi@gmail.com
               </p>
             </div>
-            <div className="mt-5 rounded-2xl border border-gold/20 bg-white/5 p-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-gold">
-                100% natural
-              </p>
-              <p className="mt-1 text-sm text-cream">
-                No preservatives · No artificial colours · Gluten free
-              </p>
-            </div>
           </div>
         </div>
+
         <div className="gold-divider my-8" />
         <div className="flex flex-col items-center justify-between gap-3 text-xs text-lightgold/55 md:flex-row">
           <p>
-            © {new Date().getFullYear()} VAIDHI ENTERPRISES Makhana Co. All
-            rights reserved.
+            © {new Date().getFullYear()} VAIDHI ENTERPRISES. All rights
+            reserved.
           </p>
-          <p>
-            FSSAI Lic. No. 10425820000123 · Made with care in Gurugram, India
+          <div className="flex flex-wrap items-center gap-6">
+            <Link href="/terms" className="hover:text-gold">
+              Terms &amp; conditions
+            </Link>
+            <Link href="/privacy" className="hover:text-gold">
+              Privacy policy
+            </Link>
+          </div>
+        </div>
+
+        {/* Centered legal block */}
+        <div className="gold-divider my-8" />
+        <div className="space-y-3 text-center">
+          <p className="text-xs uppercase tracking-[0.25em] text-gold">
+            Marketed and Packed By
+          </p>
+          <p className="font-display text-xl text-cream">VAIDHI ENTERPRISES</p>
+          <p className="mt-4 text-xs uppercase tracking-[0.25em] text-gold">
+            Production &amp; Processing Address
+          </p>
+          <address className="text-sm not-italic leading-6 text-lightgold/80">
+            Village: Bankipur, Post Office: Kishanpur, Police Station:
+            Kalyanpur, District: Samastipur, PIN Code: 848301, State: Bihar,
+            Country: India
+          </address>
+          <p className="text-xs text-lightgold/55">
+            FSSAI Lic. No. 10425820000123
           </p>
         </div>
       </div>

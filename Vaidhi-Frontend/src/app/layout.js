@@ -5,18 +5,18 @@ import { StoreFooter } from "@/components/layout/StoreFooter";
 
 export const metadata = {
   title: {
-    default:
-      "VAIDHI ENTERPRISES Makhana Co. — Pure. Light. Luxuriously Indian.",
-    template: "%s | VAIDHI ENTERPRISES Makhana Co.",
+    default: "VAIDHI ENTERPRISES — All Products, One Destination",
+    template: "%s | VAIDHI ENTERPRISES",
   },
   description:
-    "Premium roasted makhana sourced from the lotus ponds of VAIDHI ENTERPRISES. Natural, protein-rich fox nut snacks crafted in small batches.",
+    "Premium roasted makhana sourced from the lotus ponds of Mithilanchal, Bihar. Natural, protein-rich fox nut snacks crafted in small batches.",
   keywords: [
     "makhana",
     "fox nuts",
     "lotus seeds",
     "healthy Indian snacks",
     "roasted makhana",
+    "vaidhi enterprises",
   ],
 };
 

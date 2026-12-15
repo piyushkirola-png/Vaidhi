@@ -10,11 +10,34 @@ export default function AboutPage() {
     <>
       <PageHero
         crumb="Our story"
-        title="From the lotus ponds of VAIDHI ENTERPRISES"
-        subtitle="A fourth-generation makhana family bringing an ancient Indian superfood to modern tables — honestly and beautifully."
+        title="Our Story – VAIDHI"
+        subtitle="VAIDHI started with a simple dream – to bring good things into every home."
       />
 
+      {/* Our Story – VAIDHI */}
       <section className="bg-cream py-16 md:py-24">
+        <div className="mx-auto max-w-4xl px-4 text-center lg:px-8">
+          <h2 className="mt-4 font-display text-3xl leading-tight text-emerald md:text-4xl lg:text-5xl">
+            VAIDHI started with a simple dream – to bring good things into every
+            home
+          </h2>
+          <div className="mx-auto mt-6 max-w-2xl space-y-4 text-base leading-8 text-slate-600">
+            <p>
+              VAIDHI is an Indian consumer brand built on a vision of bringing
+              quality, authenticity and trust to everyday life.
+            </p>
+            <p>
+              At VAIDHI, we believe that quality is not just a promise; it is a
+              responsibility.
+            </p>
+          </div>
+          <p className="mt-8 font-display text-xl tracking-wide text-brown md:text-2xl">
+            VAIDHI – MADE WITH LOVE, BUILT ON TRUST
+          </p>
+        </div>
+      </section>
+
+      <section className="bg-white py-16 md:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 lg:grid-cols-2 lg:px-8">
           <div className="relative aspect-[4/3.4] overflow-hidden rounded-[28px] border border-gold/40">
             <Image
@@ -39,11 +62,11 @@ export default function AboutPage() {
                 the women who sort each pearl by hand.
               </p>
               <p>
-                VAIDHI ENTERPRISES Makhana Co. began with a simple frustration:
-                the makhana available in cities was either stale, over-seasoned
-                or stripped of its story. We set out to change that — buying
-                directly from farming families, roasting in small batches and
-                packing close to the source.
+                VAIDHI ENTERPRISES began with a simple frustration: the makhana
+                available in cities was either stale, over-seasoned or stripped
+                of its story. We set out to change that — buying directly from
+                farming families, roasting in small batches and packing close to
+                the source.
               </p>
               <p>
                 Today, every pouch carries that same promise: real ingredients,
@@ -56,11 +79,11 @@ export default function AboutPage() {
       </section>
 
       {/* Certifications & Badges */}
-      <section className="bg-white py-12 border-y border-emerald/10">
+      <section className="border-y border-emerald/10 bg-white py-12">
         <div className="mx-auto max-w-7xl px-4 lg:px-8">
           <div className="grid gap-6 md:grid-cols-3">
             <div className="flex flex-col items-center justify-center rounded-2xl border border-emerald/10 bg-cream/50 p-6 text-center">
-              <ShieldCheck className="h-10 w-10 text-emerald mb-3" />
+              <ShieldCheck className="mb-3 h-10 w-10 text-emerald" />
               <h3 className="font-display text-xl text-emerald">
                 FSSAI Certified
               </h3>
@@ -69,7 +92,7 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="flex flex-col items-center justify-center rounded-2xl border border-emerald/10 bg-cream/50 p-6 text-center">
-              <Leaf className="h-10 w-10 text-emerald mb-3" />
+              <Leaf className="mb-3 h-10 w-10 text-emerald" />
               <h3 className="font-display text-xl text-emerald">
                 100% Natural
               </h3>
@@ -78,7 +101,7 @@ export default function AboutPage() {
               </p>
             </div>
             <div className="flex flex-col items-center justify-center rounded-2xl border border-emerald/10 bg-cream/50 p-6 text-center">
-              <Award className="h-10 w-10 text-emerald mb-3" />
+              <Award className="mb-3 h-10 w-10 text-emerald" />
               <h3 className="font-display text-xl text-emerald">
                 Premium Grade
               </h3>
@@ -137,7 +160,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* NEW: Leadership & Team */}
+      {/* Leadership & Team */}
       <section className="bg-white py-16">
         <div className="mx-auto max-w-4xl px-4 lg:px-8">
           <SectionHeading
@@ -147,15 +170,15 @@ export default function AboutPage() {
           <div className="mt-10 grid gap-8 sm:grid-cols-2">
             <div className="rounded-2xl border border-emerald/10 bg-cream/30 p-6 text-center">
               <h3 className="font-display text-2xl text-emerald">Rakesh Raj</h3>
-              <p className="mt-1 text-sm font-semibold text-brown uppercase tracking-wider">
-                Founder & CEO
+              <p className="mt-1 text-sm font-semibold uppercase tracking-wider text-brown">
+                Founder &amp; CEO
               </p>
             </div>
             <div className="rounded-2xl border border-emerald/10 bg-cream/30 p-6 text-center">
               <h3 className="font-display text-2xl text-emerald">
                 Rika Kumari
               </h3>
-              <p className="mt-1 text-sm font-semibold text-brown uppercase tracking-wider">
+              <p className="mt-1 text-sm font-semibold uppercase tracking-wider text-brown">
                 Executive Operations Manager
               </p>
             </div>
@@ -164,7 +187,7 @@ export default function AboutPage() {
             <h3 className="font-display text-xl text-emerald">
               Production Address
             </h3>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
               VILL- BANKIPUR, POST- KISHANPUR
               <br />
               PS- KALYANPUR, DIST- SAMASTIPUR

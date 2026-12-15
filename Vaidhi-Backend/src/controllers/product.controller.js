@@ -1,10 +1,42 @@
-const { query, queryOne } = require("../config/database");
+const { query, queryOne, transaction } = require("../config/database");
 const { ApiError, success, asyncHandler } = require("../utils/response");
 const { validate, schemas } = require("../utils/validators");
 const { productRow, slugify } = require("../utils/serializers");
 
 const productSelect = `SELECT p.*, c.name AS category_name, c.slug AS category_slug
   FROM products p LEFT JOIN categories c ON c.id = p.category_id`;
+
+async function attachImages(rows) {
+  if (!rows.length) return [];
+  const ids = rows.map((r) => r.id);
+  const placeholders = ids.map(() => "?").join(",");
+  const imgRows = await query(
+    `SELECT product_id, url FROM product_images
+     WHERE product_id IN (${placeholders}) ORDER BY sort_order, id`,
+    ids,
+  );
+  const map = new Map();
+  for (const row of imgRows) {
+    if (!map.has(row.product_id)) map.set(row.product_id, []);
+    map.get(row.product_id).push(row.url);
+  }
+  return rows.map((row) => ({
+    ...productRow(row),
+    images: map.get(row.id) || [],
+  }));
+}
+
+async function saveProductImages(productId, images) {
+  if (!Array.isArray(images)) return;
+  const cleaned = images.filter(Boolean).slice(0, 4);
+  await query("DELETE FROM product_images WHERE product_id = ?", [productId]);
+  for (let i = 0; i < cleaned.length; i++) {
+    await query(
+      "INSERT INTO product_images (product_id, url, sort_order) VALUES (?, ?, ?)",
+      [productId, cleaned[i], i + 1],
+    );
+  }
+}
 
 const listProducts = asyncHandler(async (req, res) => {
   const {
@@ -55,7 +87,8 @@ const listProducts = asyncHandler(async (req, res) => {
     `${productSelect} WHERE ${conditions.join(" AND ")} ORDER BY ${orderBy} LIMIT ?`,
     [...values, limit],
   );
-  return success(res, { products: rows.map(productRow) });
+  const products = await attachImages(rows);
+  return success(res, { products });
 });
 
 const getProduct = asyncHandler(async (req, res) => {
@@ -66,7 +99,7 @@ const getProduct = asyncHandler(async (req, res) => {
     [key],
   );
   if (!row || !row.is_active) throw new ApiError("Product not found", 404);
-  const images = await query(
+  const extra = await query(
     "SELECT * FROM product_images WHERE product_id = ? ORDER BY sort_order, id",
     [row.id],
   );
@@ -77,9 +110,14 @@ const getProduct = asyncHandler(async (req, res) => {
      ORDER BY r.created_at DESC LIMIT 20`,
     [row.id],
   );
+  const gallery = [];
+  if (row.image) gallery.push(row.image);
+  for (const img of extra) {
+    if (img.url && img.url !== row.image) gallery.push(img.url);
+  }
   return success(res, {
-    product: productRow(row),
-    images,
+    product: { ...productRow(row), images: extra.map((i) => i.url) },
+    images: gallery,
     reviews: reviews.map((review) => ({
       id: review.id,
       rating: review.rating,
@@ -142,10 +180,24 @@ const createProduct = [
         input.isActive === false ? 0 : 1,
       ],
     );
+    await saveProductImages(result.insertId, input.images);
     const product = await queryOne("SELECT * FROM products WHERE id = ?", [
       result.insertId,
     ]);
-    return success(res, { product: productRow(product) }, 201);
+    const extra = await query(
+      "SELECT url FROM product_images WHERE product_id = ? ORDER BY sort_order, id",
+      [result.insertId],
+    );
+    return success(
+      res,
+      {
+        product: {
+          ...productRow(product),
+          images: extra.map((i) => i.url),
+        },
+      },
+      201,
+    );
   }),
 ];
 
@@ -211,10 +263,22 @@ const updateProduct = [
         values,
       );
     }
+    if (input.images !== undefined) {
+      await saveProductImages(current.id, input.images);
+    }
     const product = await queryOne("SELECT * FROM products WHERE id = ?", [
       current.id,
     ]);
-    return success(res, { product: productRow(product) });
+    const extra = await query(
+      "SELECT url FROM product_images WHERE product_id = ? ORDER BY sort_order, id",
+      [current.id],
+    );
+    return success(res, {
+      product: {
+        ...productRow(product),
+        images: extra.map((i) => i.url),
+      },
+    });
   }),
 ];
 
@@ -238,7 +302,8 @@ const listAdminProducts = asyncHandler(async (req, res) => {
      ORDER BY created_at DESC`,
     values,
   );
-  return success(res, { products: rows.map(productRow) });
+  const products = await attachImages(rows);
+  return success(res, { products });
 });
 
 const uploadImage = asyncHandler(async (req, res) => {

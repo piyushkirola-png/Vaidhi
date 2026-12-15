@@ -9,11 +9,9 @@ import {
   Plus,
   Trash2,
   UserRound,
-  Boxes,
 } from "lucide-react";
 import { useApp } from "@/context/Providers";
 import { Button, Input, PageHero, Spinner } from "@/components/ui";
-import { BulkOrderForm } from "@/components/account/BulkOrderForm";
 import { api } from "@/utils/helpers";
 
 const blankAddress = {
@@ -42,7 +40,7 @@ export default function ProfilePage() {
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-    const [activeTab, setActiveTab] = useState("profile");
+
   const load = useCallback(async () => {
     try {
       const data = await api.get("/api/profile");
@@ -61,12 +59,15 @@ export default function ProfilePage() {
       setLoading(false);
     }
   }, [notify]);
+
   useEffect(() => {
     if (!authLoading && !user) router.replace("/login?next=/account");
   }, [authLoading, user, router]);
+
   useEffect(() => {
     if (user) void load();
   }, [user, load]);
+
   async function saveProfile(event) {
     event.preventDefault();
     setSaving(true);
@@ -89,6 +90,7 @@ export default function ProfilePage() {
       setSaving(false);
     }
   }
+
   async function addAddress(event) {
     event.preventDefault();
     try {
@@ -104,12 +106,15 @@ export default function ProfilePage() {
       );
     }
   }
+
   async function removeAddress(id) {
     await api.delete(`/api/addresses?id=${id}`);
     setAddresses((current) => current.filter((address) => address.id !== id));
     notify("Address removed", "info");
   }
+
   if (authLoading || loading) return <Spinner label="Loading your profile…" />;
+
   return (
     <>
       <PageHero
@@ -125,17 +130,12 @@ export default function ProfilePage() {
           >
             <Package className="h-5 w-5 text-gold" /> My orders
           </Link>
-          <button
-            type="button"
-            onClick={() => setActiveTab("bulk")}
-            className={`flex flex-col items-center gap-2 rounded-2xl border bg-white p-4 text-sm transition ${
-              activeTab === "bulk"
-                ? "border-gold text-brown"
-                : "border-emerald/10 text-emerald hover:border-gold"
-            }`}
+          <Link
+            href="/bulk-enquiry"
+            className="flex flex-col items-center gap-2 rounded-2xl border border-emerald/10 bg-white p-4 text-sm text-emerald transition hover:border-gold"
           >
-            <Boxes className="h-5 w-5 text-gold" /> Bulk order
-          </button>
+            <Package className="h-5 w-5 text-gold" /> Bulk enquiry
+          </Link>
           <Link
             href="/wishlist"
             className="flex flex-col items-center gap-2 rounded-2xl border border-emerald/10 bg-white p-4 text-sm text-emerald transition hover:border-gold"
@@ -150,11 +150,6 @@ export default function ProfilePage() {
           </Link>
         </div>
 
-        {activeTab === "bulk" ? (
-          <div className="mb-8">
-            <BulkOrderForm />
-          </div>
-        ) : null}
         <div className="grid gap-8 lg:grid-cols-2">
           <section className="rounded-3xl border border-emerald/10 bg-white p-6 md:p-8">
             <h2 className="font-display text-2xl text-emerald">

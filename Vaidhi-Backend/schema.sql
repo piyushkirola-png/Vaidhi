@@ -365,3 +365,20 @@ CREATE TABLE
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (setting_key)
   ) ENGINE = InnoDB;
+
+CREATE TABLE
+  IF NOT EXISTS bulk_enquiries (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(120) NOT NULL,
+    email VARCHAR(190) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    company VARCHAR(190) NULL,
+    gstin VARCHAR(40) NULL,
+    city VARCHAR(100) NULL,
+    quantity VARCHAR(80) NULL,
+    message TEXT NULL,
+    items JSON NULL,
+    status ENUM ('new', 'contacted', 'quoted', 'closed') NOT NULL DEFAULT 'new',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  );
