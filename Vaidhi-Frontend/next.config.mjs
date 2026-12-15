@@ -24,6 +24,16 @@ const nextConfig = {
         port: "5000",
         pathname: "/uploads/**",
       },
+      {
+        protocol: "https",
+        hostname: "vaidhi.in",
+        pathname: "/uploads/**",
+      },
+      {
+        protocol: "https",
+        hostname: "www.vaidhi.in",
+        pathname: "/uploads/**",
+      },
     ],
   },
   async rewrites() {
