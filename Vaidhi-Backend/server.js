@@ -82,7 +82,6 @@ app.use("/api/customers", require("./src/routes/customer.routes"));
 app.use("/api/admin", require("./src/routes/admin.routes"));
 app.use("/api/webhooks", require("./src/routes/webhook.routes"));
 
-// Backwards-compatible customer-facing aliases.
 const { requireAuth } = require("./src/middleware/auth.middleware");
 const authController = require("./src/controllers/auth.controller");
 const customerController = require("./src/controllers/customer.controller");
