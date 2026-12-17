@@ -12,8 +12,16 @@ const { publicUser } = require("../utils/serializers");
 const { success, asyncHandler } = require("../utils/response");
 
 router.use(requireAuth, requireAdmin);
+
 router.get("/stats", controller.dashboard);
+
+// Products
 router.get("/products", productController.listAdminProducts);
+router.post("/products", productController.createProduct);
+router.patch("/products/:id", productController.updateProduct);
+router.put("/products/:id", productController.updateProduct);
+router.delete("/products/:id", productController.deleteProduct);
+
 router.get("/orders", controller.listOrders);
 router.get("/orders/:id", controller.getOrder);
 
