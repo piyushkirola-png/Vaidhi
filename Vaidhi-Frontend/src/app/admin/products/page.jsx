@@ -9,6 +9,7 @@ import { api, formatPrice } from "@/utils/helpers";
 import { useApp } from "@/context/Providers";
 function ProductsAdmin() {
   const searchParams = useSearchParams();
+  const [categories, setCategories] = useState([]);
   const { notify } = useApp();
   const [products, setProducts] = useState(null);
   const [search, setSearch] = useState("");
@@ -22,6 +23,11 @@ function ProductsAdmin() {
     const data = await api.get(`/api/admin/products?${params}`);
     setProducts(data.products);
   }, [search, stock]);
+  useEffect(() => {
+    void api
+      .get("/api/categories")
+      .then((data) => setCategories(data.categories || []));
+  }, []);
   useEffect(() => {
     const timer = setTimeout(() => void load(), 200);
     return () => clearTimeout(timer);
@@ -215,7 +221,9 @@ function ProductsAdmin() {
       </div>
       {modalOpen && (
         <ProductFormModal
+          open={modalOpen}
           product={editing}
+          categories={categories}
           onClose={() => setModalOpen(false)}
           onSaved={() => {
             setModalOpen(false);
