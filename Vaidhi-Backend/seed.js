@@ -157,6 +157,16 @@ const catalog = [
   ],
 ];
 
+const DEFAULT_DIMS = { length_cm: 20, width_cm: 15, height_cm: 10 };
+
+function parseWeightKg(weightStr) {
+  const m = String(weightStr || "").match(/([\d.]+)\s*(kg|g)?/i);
+  if (!m) return null;
+  const value = Number(m[1]);
+  const unit = (m[2] || "g").toLowerCase();
+  return unit === "kg" ? value : value / 1000;
+}
+
 const PRODUCT_CARE_INSTRUCTIONS =
   "Store in a cool, dry place away from direct sunlight. Reseal the pouch tightly after opening and consume within 15 days for the best crunch. Use a dry spoon.";
 

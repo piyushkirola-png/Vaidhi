@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, Mail, MapPin, Phone, Save } from "lucide-react";
 import { Badge, Button, Select, Spinner } from "@/components/ui";
+import ShipmentPanel from "@/components/admin/ShipmentPanel";
 import {
   api,
   formatDate,
@@ -14,6 +15,7 @@ import {
   statusLabel,
 } from "@/utils/helpers";
 import { useApp } from "@/context/Providers";
+
 export default function AdminOrderDetailPage() {
   const params = useParams();
   const { notify } = useApp();
@@ -21,15 +23,18 @@ export default function AdminOrderDetailPage() {
   const [orderStatus, setOrderStatus] = useState("");
   const [paymentStatus, setPaymentStatus] = useState("");
   const [saving, setSaving] = useState(false);
+
   const load = useCallback(async () => {
     const result = await api.get(`/api/admin/orders/${params.id}`);
     setData(result);
     setOrderStatus(result.order.orderStatus);
     setPaymentStatus(result.order.paymentStatus);
   }, [params.id]);
+
   useEffect(() => {
     void load();
   }, [load]);
+
   async function save() {
     setSaving(true);
     try {
@@ -48,9 +53,11 @@ export default function AdminOrderDetailPage() {
       setSaving(false);
     }
   }
+
   if (!data) return <Spinner label="Loading order…" />;
   const { order, items, payments } = data;
   const address = order.shippingAddress || {};
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -128,19 +135,35 @@ export default function AdminOrderDetailPage() {
                 </div>
               )}
               <div className="flex justify-between text-slate-500">
-                <span>Shipping</span>
+                <span>Delivery (customer charge)</span>
                 <span>
                   {order.shippingAmount === 0
                     ? "Free"
                     : formatPrice(order.shippingAmount)}
                 </span>
               </div>
+              {order.fshipShippingCost !== null &&
+                order.fshipShippingCost !== undefined && (
+                  <div className="flex justify-between text-xs text-slate-400">
+                    <span>FShip shipping cost</span>
+                    <span>{formatPrice(order.fshipShippingCost)}</span>
+                  </div>
+                )}
+              {order.fshipCodCharge !== null &&
+                order.fshipCodCharge !== undefined &&
+                Number(order.fshipCodCharge) > 0 && (
+                  <div className="flex justify-between text-xs text-slate-400">
+                    <span>FShip COD charge</span>
+                    <span>{formatPrice(order.fshipCodCharge)}</span>
+                  </div>
+                )}
               <div className="flex justify-between pt-2 text-lg font-bold text-emerald">
                 <span>Total</span>
                 <span>{formatPrice(order.totalAmount)}</span>
               </div>
             </div>
           </section>
+
           <section className="rounded-2xl border border-emerald/10 bg-white p-6">
             <h2 className="font-display text-xl text-emerald">
               Payment activity
@@ -174,7 +197,11 @@ export default function AdminOrderDetailPage() {
             )}
           </section>
         </div>
+
         <div className="space-y-6">
+          {/* FShip shipment + tracking controls */}
+          <ShipmentPanel order={order} onUpdated={load} />
+
           <section className="rounded-2xl border border-emerald/10 bg-white p-6">
             <h2 className="font-display text-xl text-emerald">Update order</h2>
             <div className="mt-4 space-y-4">

@@ -25,6 +25,19 @@ const email = z.string().trim().email().max(190);
 const password = z.string().min(6).max(100);
 const optionalText = (max = 5000) => z.string().max(max).optional().nullable();
 
+const dims = {
+  weightKg: z.coerce.number().positive(),
+  lengthCm: z.coerce.number().positive(),
+  widthCm: z.coerce.number().positive(),
+  heightCm: z.coerce.number().positive(),
+};
+const dimsOptional = {
+  weightKg: z.coerce.number().positive().optional(),
+  lengthCm: z.coerce.number().positive().optional(),
+  widthCm: z.coerce.number().positive().optional(),
+  heightCm: z.coerce.number().positive().optional(),
+};
+
 const schemas = {
   register: z.object({
     name: z.string().trim().min(2).max(120),
@@ -73,6 +86,7 @@ const schemas = {
     categoryId: z.coerce.number().int().positive().nullable().optional(),
     ingredients: optionalText(3000),
     weight: z.string().trim().min(1).max(60),
+    ...dims,
     price: z.coerce.number().positive(),
     discountPrice: z.coerce.number().nonnegative().nullable().optional(),
     expiryDate: z.string().optional().nullable(),
@@ -94,6 +108,7 @@ const schemas = {
     categoryId: z.coerce.number().int().positive().nullable().optional(),
     ingredients: optionalText(3000),
     weight: z.string().trim().min(1).max(60).optional(),
+    ...dimsOptional,
     price: z.coerce.number().positive().optional(),
     discountPrice: z.coerce.number().nonnegative().nullable().optional(),
     expiryDate: z.string().optional().nullable(),
@@ -246,6 +261,18 @@ const schemas = {
     gatewayOrderId: z.string().optional(),
   }),
   retryPayment: z.object({ orderId: z.coerce.number().int().positive() }),
+  // --- Shipping (FShip pass-through + tracking) ---
+  shippingRate: z.object({
+    pincode: z.string().regex(/^\d{6}$/, "Enter a valid 6-digit PIN code"),
+    paymentMethod: z.enum(["cod", "razorpay", "cashfree"]),
+    courierId: z.coerce.number().int().positive().optional(),
+  }),
+  shippingCreate: z.object({
+    courierId: z.coerce.number().int().positive().optional(),
+  }),
+  shippingCancel: z.object({
+    reason: z.string().max(500).optional(),
+  }),
 };
 
 module.exports = { validate, schemas };

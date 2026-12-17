@@ -74,6 +74,7 @@ app.use("/api/categories", require("./src/routes/category.routes"));
 app.use("/api/cart", require("./src/routes/cart.routes"));
 app.use("/api/wishlist", require("./src/routes/wishlist.routes"));
 app.use("/api/orders", require("./src/routes/order.routes"));
+app.use("/api/shipping", require("./src/routes/shipping.routes"));
 app.use("/api/payments", require("./src/routes/payment.routes"));
 app.use("/api/coupons", require("./src/routes/coupon.routes"));
 app.use("/api/contact", require("./src/routes/contact.routes"));
@@ -130,6 +131,8 @@ async function bootstrap() {
   } catch (error) {
     console.error("Backend bootstrap warning:", error.message);
   }
+  const { startShipmentSync } = require("./src/jobs/shipment-sync.job");
+  startShipmentSync();
   app.listen(port, () => {
     console.log(`Makhana API running at http://localhost:${port}/api`);
   });

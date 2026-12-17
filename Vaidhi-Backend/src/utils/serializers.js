@@ -79,6 +79,22 @@ function productRow(row) {
     slug: row.slug,
     ingredients: row.ingredients,
     weight: row.weight,
+    weightKg:
+      row.weight_kg === null || row.weight_kg === undefined
+        ? null
+        : Number(row.weight_kg),
+    lengthCm:
+      row.length_cm === null || row.length_cm === undefined
+        ? null
+        : Number(row.length_cm),
+    widthCm:
+      row.width_cm === null || row.width_cm === undefined
+        ? null
+        : Number(row.width_cm),
+    heightCm:
+      row.height_cm === null || row.height_cm === undefined
+        ? null
+        : Number(row.height_cm),
     price: Number(row.price),
     discountPrice:
       row.discount_price === null ? null : Number(row.discount_price),
@@ -118,6 +134,14 @@ function orderRow(row) {
     subtotal: Number(row.subtotal),
     discountAmount: Number(row.discount_amount),
     shippingAmount: Number(row.shipping_amount),
+    fshipShippingCost:
+      row.fship_shipping_cost === null || row.fship_shipping_cost === undefined
+        ? null
+        : Number(row.fship_shipping_cost),
+    fshipCodCharge:
+      row.fship_cod_charge === null || row.fship_cod_charge === undefined
+        ? null
+        : Number(row.fship_cod_charge),
     taxAmount: Number(row.tax_amount),
     totalAmount: Number(row.total_amount),
     couponCode: row.coupon_code,
@@ -126,6 +150,20 @@ function orderRow(row) {
     orderStatus: row.order_status,
     paymentGateway: row.payment_gateway,
     gatewayOrderId: row.gateway_order_id,
+    waybill: row.waybill || null,
+    fshipOrderId: row.fship_order_id || null,
+    courierId: row.courier_id || null,
+    courierName: row.courier_name || null,
+    shippingStatus: row.shipping_status || null,
+    shippingStatusCode: row.shipping_status_code || null,
+    shippingRemark: row.shipping_remark || null,
+    shippingLocation: row.shipping_location || null,
+    trackingLastSyncedAt: row.tracking_last_synced_at || null,
+    pickupRegisteredAt: row.pickup_registered_at || null,
+    fshipPickupOrderId: row.fship_pickup_order_id || null,
+    fshipRouteCode: row.fship_route_code || null,
+    shipmentCreatedAt: row.shipment_created_at || null,
+    shipmentCancelledAt: row.shipment_cancelled_at || null,
     notes: row.notes,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -140,6 +178,22 @@ function orderItemRow(row) {
     productName: row.product_name,
     productImage: assetUrl(row.product_image),
     weight: row.weight,
+    weightKg:
+      row.weight_kg === null || row.weight_kg === undefined
+        ? null
+        : Number(row.weight_kg),
+    lengthCm:
+      row.length_cm === null || row.length_cm === undefined
+        ? null
+        : Number(row.length_cm),
+    widthCm:
+      row.width_cm === null || row.width_cm === undefined
+        ? null
+        : Number(row.width_cm),
+    heightCm:
+      row.height_cm === null || row.height_cm === undefined
+        ? null
+        : Number(row.height_cm),
     price: Number(row.price),
     quantity: Number(row.quantity),
     total: Number(row.total),

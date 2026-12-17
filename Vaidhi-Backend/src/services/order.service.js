@@ -16,14 +16,7 @@ const {
 const razorpayService = require("./razorpay.service");
 const cashfreeService = require("./cashfree.service");
 const { sendInvoiceEmail } = require("./email.service");
-
-function shippingFor(amountAfterDiscount) {
-  if (amountAfterDiscount <= 0) return 0;
-  const threshold = Number(process.env.FREE_SHIPPING_THRESHOLD || 499);
-  return amountAfterDiscount >= threshold
-    ? 0
-    : Number(process.env.FLAT_SHIPPING_FEE || 49);
-}
+const { rateForCart } = require("./shipping.service");
 
 async function getOrCreateCart(userId) {
   let cart = await queryOne("SELECT * FROM carts WHERE user_id = ? LIMIT 1", [
@@ -60,13 +53,12 @@ function cartTotals(items) {
   const subtotal = roundMoney(
     items.reduce((sum, item) => sum + item.lineTotal, 0),
   );
-  const shipping = shippingFor(subtotal);
   return {
     items,
     itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
     subtotal,
-    shipping,
-    total: roundMoney(subtotal + shipping),
+    shipping: 0,
+    total: subtotal,
   };
 }
 
@@ -74,6 +66,7 @@ async function getCart(userId) {
   const cart = await getOrCreateCart(userId);
   const rows = await query(
     `SELECT ci.id, ci.product_id, ci.quantity, p.name, p.slug, p.image, p.weight,
+            p.weight_kg, p.length_cm, p.width_cm, p.height_cm,
             p.price, p.discount_price, p.stock, p.is_active, p.moq, p.quantity_step
      FROM cart_items ci
      JOIN products p ON p.id = ci.product_id
@@ -94,6 +87,10 @@ async function getCart(userId) {
       slug: row.slug,
       image: row.image,
       weight: row.weight,
+      weightKg: row.weight_kg === null ? null : Number(row.weight_kg),
+      lengthCm: row.length_cm === null ? null : Number(row.length_cm),
+      widthCm: row.width_cm === null ? null : Number(row.width_cm),
+      heightCm: row.height_cm === null ? null : Number(row.height_cm),
       price,
       discountPrice,
       stock: Number(row.stock),
@@ -257,7 +254,16 @@ async function createOrderFromCart(user, input) {
     discount = result.discount;
     coupon = result.coupon;
   }
-  const shippingAmount = shippingFor(subtotal - discount);
+
+  // Pass-through delivery charge from FShip (blocks checkout on failure).
+  const rate = await rateForCart(cart, input.pincode, input.paymentMethod);
+  const shippingAmount = Number(rate.customerCharge);
+  const fshipShippingCost = Number(rate.shippingCharge);
+  const fshipCodCharge =
+    rate.codCharge === null || rate.codCharge === undefined
+      ? null
+      : Number(rate.codCharge);
+
   const totalAmount = roundMoney(subtotal - discount + shippingAmount);
   const orderNumber = generateOrderNumber();
   const shippingAddress = {
@@ -277,9 +283,10 @@ async function createOrderFromCart(user, input) {
       `INSERT INTO orders (
         order_number, idempotency_key, user_id, customer_name, customer_email,
         customer_phone, shipping_address, subtotal, discount_amount, shipping_amount,
+        fship_shipping_cost, fship_cod_charge,
         tax_amount, total_amount, coupon_code, payment_method, payment_status,
         order_status, payment_gateway, notes
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?)`,
       [
         orderNumber,
         input.idempotencyKey,
@@ -291,6 +298,8 @@ async function createOrderFromCart(user, input) {
         subtotal,
         discount,
         shippingAmount,
+        fshipShippingCost,
+        fshipCodCharge,
         totalAmount,
         coupon ? input.couponCode.toUpperCase() : null,
         input.paymentMethod,
@@ -312,14 +321,20 @@ async function createOrderFromCart(user, input) {
       }
       await connection.execute(
         `INSERT INTO order_items (
-          order_id, product_id, product_name, product_image, weight, price, quantity, total
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          order_id, product_id, product_name, product_image, weight,
+          weight_kg, length_cm, width_cm, height_cm,
+          price, quantity, total
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           createdOrderId,
           item.productId,
           item.name,
           item.image,
           item.weight,
+          item.weightKg,
+          item.lengthCm,
+          item.widthCm,
+          item.heightCm,
           sellingPrice(item),
           item.quantity,
           item.lineTotal,
@@ -701,7 +716,6 @@ async function addBulkCartItems(userId, items) {
 }
 
 module.exports = {
-  shippingFor,
   getOrCreateCart,
   getOrCreateWishlist,
   getCart,

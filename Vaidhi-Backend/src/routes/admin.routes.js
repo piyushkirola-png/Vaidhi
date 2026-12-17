@@ -16,6 +16,49 @@ router.get("/stats", controller.dashboard);
 router.get("/products", productController.listAdminProducts);
 router.get("/orders", controller.listOrders);
 router.get("/orders/:id", controller.getOrder);
+
+// FShip shipment admin routes
+router.post(
+  "/orders/:id/shipment",
+  require("../controllers/shipping.controller").adminCreateShipment,
+);
+router.post(
+  "/orders/:id/shipment/pickup",
+  require("../controllers/shipping.controller").adminRegisterPickup,
+);
+router.post(
+  "/orders/:id/shipment/cancel",
+  require("../controllers/shipping.controller").adminCancelShipment,
+);
+router.get(
+  "/orders/:id/shipment/label",
+  require("../controllers/shipping.controller").adminLabel,
+);
+router.get(
+  "/orders/:id/shipment/label-by-pickup",
+  require("../controllers/shipping.controller").adminLabelByPickup,
+);
+router.post(
+  "/orders/:id/shipment/reattempt",
+  require("../controllers/shipping.controller").adminReattempt,
+);
+router.post(
+  "/orders/:id/shipment/reverse",
+  require("../controllers/shipping.controller").adminReverse,
+);
+router.post(
+  "/orders/:id/tracking/refresh",
+  require("../controllers/shipping.controller").adminRefreshTracking,
+);
+router.get(
+  "/couriers",
+  require("../controllers/shipping.controller").adminCouriers,
+);
+router.post(
+  "/warehouse",
+  require("../controllers/shipping.controller").adminWarehouse,
+);
+
 router.patch("/orders/:id", controller.updateOrder);
 router.get("/payments", controller.listPayments);
 router.get("/customers", customerController.listCustomers);

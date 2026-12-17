@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   Banknote,
-  Building2,
   CreditCard,
   LockKeyhole,
   MapPin,
@@ -21,6 +20,7 @@ import {
   Textarea,
 } from "@/components/ui";
 import { api, formatPrice } from "@/utils/helpers";
+
 function loadScript(src) {
   return new Promise((resolve) => {
     if (document.querySelector(`script[src="${src}"]`)) return resolve(true);
@@ -31,6 +31,7 @@ function loadScript(src) {
     document.body.appendChild(script);
   });
 }
+
 const states = [
   "Andhra Pradesh",
   "Assam",
@@ -53,6 +54,7 @@ const states = [
   "West Bengal",
   "Other",
 ];
+
 export default function CheckoutPage() {
   const router = useRouter();
   const { user, authLoading, notify, refreshCart } = useApp();
@@ -62,6 +64,9 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState("razorpay");
   const [saveAddress, setSaveAddress] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [shippingQuote, setShippingQuote] = useState(null);
+  const [shippingError, setShippingError] = useState("");
+  const [shippingLoading, setShippingLoading] = useState(false);
   const [form, setForm] = useState({
     fullName: "",
     phone: "",
@@ -74,9 +79,11 @@ export default function CheckoutPage() {
     pincode: "",
     notes: "",
   });
+
   useEffect(() => {
     if (!authLoading && !user) router.replace("/login?next=/checkout");
   }, [authLoading, user, router]);
+
   useEffect(() => {
     if (!user) return;
     void Promise.all([api.get("/api/cart"), api.get("/api/addresses")])
@@ -107,6 +114,43 @@ export default function CheckoutPage() {
         ),
       );
   }, [user, notify]);
+
+  // Pass-through delivery charge: fetch from FShip whenever PIN/payment changes.
+  useEffect(() => {
+    if (!cart || !cart.items?.length || form.pincode.length !== 6) {
+      setShippingQuote(null);
+      setShippingError("");
+      return;
+    }
+    let cancelled = false;
+    setShippingLoading(true);
+    api
+      .post("/api/shipping/rate", {
+        pincode: form.pincode,
+        paymentMethod,
+      })
+      .then((q) => {
+        if (cancelled) return;
+        setShippingQuote(q);
+        setShippingError("");
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        setShippingQuote(null);
+        setShippingError(
+          e instanceof Error
+            ? e.message
+            : "Delivery charge unavailable for this PIN",
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setShippingLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [cart, form.pincode, paymentMethod]);
+
   const idempotencyKey = useMemo(() => {
     if (typeof window === "undefined") return "";
     let key = sessionStorage.getItem("makhana_checkout_key");
@@ -116,6 +160,7 @@ export default function CheckoutPage() {
     }
     return key;
   }, []);
+
   function applyAddress(address) {
     setForm((current) => ({
       ...current,
@@ -131,15 +176,18 @@ export default function CheckoutPage() {
     }));
     notify("Address applied", "info");
   }
+
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
   }
+
   async function finalizeSuccess(orderId) {
     sessionStorage.removeItem("makhana_coupon");
     sessionStorage.removeItem("makhana_checkout_key");
     await refreshCart();
     router.push(`/account/orders/${orderId}?payment=success`);
   }
+
   async function handleRazorpay(payment, orderId) {
     const loaded = await loadScript(
       "https://checkout.razorpay.com/v1/checkout.js",
@@ -186,6 +234,7 @@ export default function CheckoutPage() {
     });
     checkout.open();
   }
+
   async function handleCashfree(payment, orderId) {
     const loaded = await loadScript(
       "https://sdk.cashfree.com/js/v3/cashfree.js",
@@ -216,9 +265,17 @@ export default function CheckoutPage() {
       router.push(`/account/orders/${orderId}?payment=pending`);
     }
   }
+
   async function submit(event) {
     event.preventDefault();
     if (!cart || cart.items.length === 0) return;
+    if (!shippingQuote) {
+      notify(
+        shippingError || "Enter a valid PIN to calculate delivery charge",
+        "error",
+      );
+      return;
+    }
     setSubmitting(true);
     try {
       if (saveAddress) {
@@ -266,6 +323,7 @@ export default function CheckoutPage() {
       setSubmitting(false);
     }
   }
+
   if (authLoading || !user || !cart)
     return <Spinner label="Preparing secure checkout…" />;
   if (cart.items.length === 0) {
@@ -283,8 +341,21 @@ export default function CheckoutPage() {
       </div>
     );
   }
+
   const discount = coupon?.discount || 0;
-  const total = Math.max(0, cart.total - discount);
+  const isCodSelected = paymentMethod === "cod";
+  const deliveryCharge = shippingQuote
+    ? Number(shippingQuote.customerCharge)
+    : 0;
+  const codCharge =
+    isCodSelected &&
+    shippingQuote?.codCharge !== null &&
+    shippingQuote?.codCharge !== undefined
+      ? Number(shippingQuote.codCharge)
+      : 0;
+  const baseShipping = Math.max(0, deliveryCharge - codCharge);
+  const total = Math.max(0, cart.subtotal - discount + deliveryCharge);
+
   return (
     <>
       <PageHero
@@ -499,10 +570,24 @@ export default function CheckoutPage() {
               <span>Subtotal</span>
               <span>{formatPrice(cart.subtotal)}</span>
             </div>
-            <div className="flex justify-between text-slate-600">
-              <span>Shipping</span>
+            <div className="flex items-start justify-between text-slate-600">
+              <div>
+                <span>Delivery</span>
+                {isCodSelected && codCharge > 0 && (
+                  <p className="mt-0.5 text-[11px] text-slate-400">
+                    Shipping {formatPrice(baseShipping)} + COD{" "}
+                    {formatPrice(codCharge)}
+                  </p>
+                )}
+              </div>
               <span>
-                {cart.shipping === 0 ? "Free" : formatPrice(cart.shipping)}
+                {shippingLoading
+                  ? "Calculating…"
+                  : shippingError
+                    ? "—"
+                    : shippingQuote
+                      ? formatPrice(deliveryCharge)
+                      : "Enter PIN"}
               </span>
             </div>
             {coupon && (
@@ -512,6 +597,11 @@ export default function CheckoutPage() {
               </div>
             )}
           </div>
+          {shippingError && (
+            <p className="mt-3 rounded-xl bg-red-50 p-3 text-xs text-red-700">
+              {shippingError}
+            </p>
+          )}
           <div className="mt-5 flex items-end justify-between">
             <span className="font-semibold text-emerald">Total payable</span>
             <span className="text-2xl font-bold text-emerald">
@@ -522,6 +612,7 @@ export default function CheckoutPage() {
             type="submit"
             size="lg"
             loading={submitting}
+            disabled={!shippingQuote || shippingLoading}
             className="mt-6 w-full"
           >
             <LockKeyhole className="h-4 w-4" />
@@ -530,8 +621,8 @@ export default function CheckoutPage() {
               : `Pay ${formatPrice(total)}`}
           </Button>
           <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-[11px] leading-5 text-slate-500">
-            <CreditCard className="h-3.5 w-3.5" /> Payments are verified on our
-            server. Secret keys never leave the backend.
+            <CreditCard className="h-3.5 w-3.5" /> Delivery is charged at the
+            actual courier rate. Payments are verified on our server.
           </p>
         </aside>
       </form>

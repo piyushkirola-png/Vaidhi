@@ -155,16 +155,22 @@ const createProduct = [
     const slug = await uniqueSlug(input.name, input.slug);
     const result = await query(
       `INSERT INTO products (
-      category_id, name, slug, ingredients, weight, price, discount_price, expiry_date,
+      category_id, name, slug, ingredients, weight,
+      weight_kg, length_cm, width_cm, height_cm,
+      price, discount_price, expiry_date,
       image, short_description, description, care_instructions, stock, moq, quantity_step,
       is_featured, is_best_selling, is_active
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         input.categoryId || null,
         input.name,
         slug,
         input.ingredients || null,
         input.weight,
+        input.weightKg,
+        input.lengthCm,
+        input.widthCm,
+        input.heightCm,
         input.price,
         input.discountPrice || null,
         input.expiryDate || null,
@@ -225,6 +231,10 @@ const updateProduct = [
       name: "name",
       ingredients: "ingredients",
       weight: "weight",
+      weightKg: "weight_kg",
+      lengthCm: "length_cm",
+      widthCm: "width_cm",
+      heightCm: "height_cm",
       price: "price",
       discountPrice: "discount_price",
       expiryDate: "expiry_date",

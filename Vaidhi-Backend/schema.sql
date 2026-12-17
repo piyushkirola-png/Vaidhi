@@ -10,6 +10,8 @@ SET
 SET
   FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS shipment_tracking;
+
 DROP TABLE IF EXISTS payment_webhooks;
 
 DROP TABLE IF EXISTS reviews;
@@ -110,6 +112,10 @@ CREATE TABLE
     slug VARCHAR(200) NOT NULL,
     ingredients TEXT,
     weight VARCHAR(60) NOT NULL,
+    weight_kg DECIMAL(8,3) DEFAULT NULL,
+    length_cm DECIMAL(8,2) DEFAULT NULL,
+    width_cm DECIMAL(8,2) DEFAULT NULL,
+    height_cm DECIMAL(8,2) DEFAULT NULL,
     price DECIMAL(10, 2) NOT NULL,
     discount_price DECIMAL(10, 2) DEFAULT NULL,
     expiry_date DATE DEFAULT NULL,
@@ -238,6 +244,22 @@ CREATE TABLE
     order_status VARCHAR(30) NOT NULL DEFAULT 'pending',
     payment_gateway VARCHAR(30) DEFAULT NULL,
     gateway_order_id VARCHAR(120) DEFAULT NULL,
+    fship_shipping_cost DECIMAL(10,2) DEFAULT NULL,
+    fship_cod_charge DECIMAL(10,2) DEFAULT NULL,
+    waybill VARCHAR(80) DEFAULT NULL,
+    fship_order_id VARCHAR(80) DEFAULT NULL,
+    courier_id INT DEFAULT NULL,
+    courier_name VARCHAR(120) DEFAULT NULL,
+    shipping_status VARCHAR(80) DEFAULT NULL,
+    shipping_status_code VARCHAR(40) DEFAULT NULL,
+    shipping_remark VARCHAR(500) DEFAULT NULL,
+    shipping_location VARCHAR(255) DEFAULT NULL,
+    tracking_last_synced_at DATETIME DEFAULT NULL,
+  pickup_registered_at DATETIME DEFAULT NULL,
+    fship_route_code VARCHAR(40) DEFAULT NULL,
+    shipment_created_at DATETIME DEFAULT NULL,
+    shipment_cancelled_at DATETIME DEFAULT NULL,
+    fship_pickup_order_id VARCHAR(80) DEFAULT NULL,
     notes TEXT,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -249,6 +271,8 @@ CREATE TABLE
     KEY orders_payment_status_idx (payment_status),
     KEY orders_gateway_order_idx (gateway_order_id),
     KEY orders_created_idx (created_at),
+    UNIQUE KEY orders_waybill_unique (waybill),
+    KEY orders_shipping_status_idx (shipping_status),
     CONSTRAINT orders_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
   ) ENGINE = InnoDB;
 
@@ -260,6 +284,10 @@ CREATE TABLE
     product_name VARCHAR(200) NOT NULL,
     product_image TEXT,
     weight VARCHAR(60) DEFAULT NULL,
+    weight_kg DECIMAL(8,3) DEFAULT NULL,
+    length_cm DECIMAL(8,2) DEFAULT NULL,
+    width_cm DECIMAL(8,2) DEFAULT NULL,
+    height_cm DECIMAL(8,2) DEFAULT NULL,
     price DECIMAL(10, 2) NOT NULL,
     quantity INT NOT NULL,
     total DECIMAL(10, 2) NOT NULL,
@@ -382,3 +410,21 @@ CREATE TABLE
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   );
+
+  
+CREATE TABLE
+  IF NOT EXISTS shipment_tracking (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    order_id INT UNSIGNED NOT NULL,
+    waybill VARCHAR(80) NOT NULL,
+    event_datetime DATETIME DEFAULT NULL,
+    status VARCHAR(80) DEFAULT NULL,
+    remark VARCHAR(500) DEFAULT NULL,
+    location VARCHAR(255) DEFAULT NULL,
+    shipment_journey INT DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY shipment_tracking_unique (waybill, event_datetime, status, remark(191)),
+    KEY shipment_tracking_order_idx (order_id),
+    CONSTRAINT shipment_tracking_order_fk FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+  ) ENGINE = InnoDB;

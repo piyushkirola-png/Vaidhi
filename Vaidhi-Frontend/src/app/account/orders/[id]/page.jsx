@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/context/Providers";
 import { Badge, Button, PageHero, Spinner } from "@/components/ui";
+import TrackingTimeline from "@/components/orders/TrackingTimeline";
 import {
   api,
   formatDate,
@@ -21,6 +22,7 @@ import {
   statusColor,
   statusLabel,
 } from "@/utils/helpers";
+
 function loadScript(src) {
   return new Promise((resolve) => {
     if (document.querySelector(`script[src="${src}"]`)) return resolve(true);
@@ -31,14 +33,19 @@ function loadScript(src) {
     document.body.appendChild(script);
   });
 }
+
 const steps = ["pending", "confirmed", "processing", "shipped", "delivered"];
+
 function OrderDetailContent() {
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
   const { notify, refreshCart } = useApp();
   const [data, setData] = useState(null);
+  const [tracking, setTracking] = useState(null);
+  const [trackingLoading, setTrackingLoading] = useState(false);
   const [retrying, setRetrying] = useState(false);
+
   const load = useCallback(async () => {
     try {
       const result = await api.get(`/api/orders/${params.id}`);
@@ -47,9 +54,29 @@ function OrderDetailContent() {
       setData(null);
     }
   }, [params.id]);
+
+  const loadTracking = useCallback(
+    async (refresh = false) => {
+      setTrackingLoading(true);
+      try {
+        const result = await api.get(
+          `/api/orders/${params.id}/tracking${refresh ? "?refresh=1" : ""}`,
+        );
+        setTracking(result);
+      } catch {
+        setTracking(null);
+      } finally {
+        setTrackingLoading(false);
+      }
+    },
+    [params.id],
+  );
+
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadTracking(false);
+  }, [load, loadTracking]);
+
   useEffect(() => {
     const gateway = searchParams.get("gateway");
     const gatewayOrderId = searchParams.get("order_id");
@@ -71,6 +98,7 @@ function OrderDetailContent() {
         .catch(() => undefined);
     }
   }, [searchParams, data?.order.paymentStatus, params.id, load, notify]);
+
   async function retryPayment() {
     if (!data) return;
     setRetrying(true);
@@ -144,6 +172,7 @@ function OrderDetailContent() {
       setRetrying(false);
     }
   }
+
   if (!data) {
     return (
       <div className="mx-auto max-w-xl px-4 py-24 text-center">
@@ -160,10 +189,12 @@ function OrderDetailContent() {
       </div>
     );
   }
+
   const { order, items, payments } = data;
   const address = order.shippingAddress || {};
   const currentStep = steps.indexOf(order.orderStatus);
   const paymentNotice = searchParams.get("payment");
+
   return (
     <>
       <PageHero
@@ -212,27 +243,53 @@ function OrderDetailContent() {
 
         {!["cancelled", "refunded"].includes(order.orderStatus) && (
           <div className="mt-8 rounded-3xl border border-emerald/10 bg-white p-6 md:p-8">
-            <div className="flex items-center justify-between">
-              {steps.map((step, index) => (
-                <div key={step} className="flex flex-1 flex-col items-center">
+            <div className="relative flex items-start justify-between">
+              {steps.map((step, index) => {
+                const isCompleted = index <= currentStep;
+                const isLineCompleted = index < currentStep;
+                return (
                   <div
-                    className={`grid h-9 w-9 place-items-center rounded-full text-xs font-bold ${index <= currentStep ? "bg-emerald text-white" : "bg-cream text-slate-400"}`}
+                    key={step}
+                    className="relative flex flex-1 flex-col items-center"
                   >
-                    {index < currentStep ? "✓" : index + 1}
-                  </div>
-                  <p
-                    className={`mt-2 text-center text-[10px] uppercase tracking-wider sm:text-xs ${index <= currentStep ? "text-emerald" : "text-slate-400"}`}
-                  >
-                    {statusLabel(step)}
-                  </p>
-                  {index < steps.length - 1 && (
+                    {index < steps.length - 1 && (
+                      <div
+                        className={`absolute left-1/2 top-[18px] h-0.5 w-full -translate-y-1/2 ${
+                          isLineCompleted ? "bg-emerald" : "bg-cream"
+                        }`}
+                      />
+                    )}
                     <div
-                      className={`absolute mt-4 h-0.5 w-full ${index < currentStep ? "bg-emerald" : "bg-cream"}`}
-                    />
-                  )}
-                </div>
-              ))}
+                      className={`relative z-10 grid h-9 w-9 place-items-center rounded-full text-xs font-bold ${
+                        isCompleted
+                          ? "bg-emerald text-white"
+                          : "bg-cream text-slate-400"
+                      }`}
+                    >
+                      {index < currentStep ? "✓" : index + 1}
+                    </div>
+                    <p
+                      className={`relative z-10 mt-2 text-center text-[10px] uppercase tracking-wider sm:text-xs ${
+                        isCompleted ? "text-emerald" : "text-slate-400"
+                      }`}
+                    >
+                      {statusLabel(step)}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
+          </div>
+        )}
+
+        {/* Real courier tracking (FShip) */}
+        {(order.waybill || tracking?.waybill) && (
+          <div className="mt-6">
+            <TrackingTimeline
+              tracking={tracking}
+              loading={trackingLoading}
+              onRefresh={() => void loadTracking(true)}
+            />
           </div>
         )}
 
@@ -339,7 +396,7 @@ function OrderDetailContent() {
                 </div>
               )}
               <div className="flex justify-between">
-                <span>Shipping</span>
+                <span>Delivery</span>
                 <span>
                   {order.shippingAmount === 0
                     ? "Free"
@@ -377,6 +434,7 @@ function OrderDetailContent() {
     </>
   );
 }
+
 export default function OrderDetailPage() {
   return (
     <Suspense fallback={<Spinner label="Loading order…" />}>
