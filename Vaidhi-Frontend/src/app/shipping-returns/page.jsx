@@ -3,7 +3,7 @@ import { PageHero } from "@/components/ui";
 export const metadata = {
   title: "Shipping & Returns",
   description:
-    "Delivery timelines, shipping charges, returns and refunds for VAIDHI ENTERPRISES Makhana Co.",
+    "Delivery timelines, shipping charges, returns and refunds for VAIDHI",
 };
 
 export default function ShippingReturnsPage() {

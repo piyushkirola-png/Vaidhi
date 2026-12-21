@@ -14,18 +14,13 @@ const { success, asyncHandler } = require("../utils/response");
 router.use(requireAuth, requireAdmin);
 
 router.get("/stats", controller.dashboard);
-
-// Products
 router.get("/products", productController.listAdminProducts);
 router.post("/products", productController.createProduct);
 router.patch("/products/:id", productController.updateProduct);
 router.put("/products/:id", productController.updateProduct);
 router.delete("/products/:id", productController.deleteProduct);
-
 router.get("/orders", controller.listOrders);
 router.get("/orders/:id", controller.getOrder);
-
-// FShip shipment admin routes
 router.post(
   "/orders/:id/shipment",
   require("../controllers/shipping.controller").adminCreateShipment,
@@ -66,7 +61,6 @@ router.post(
   "/warehouse",
   require("../controllers/shipping.controller").adminWarehouse,
 );
-
 router.patch("/orders/:id", controller.updateOrder);
 router.get("/payments", controller.listPayments);
 router.get("/customers", customerController.listCustomers);

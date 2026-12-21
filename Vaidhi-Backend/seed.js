@@ -48,7 +48,7 @@ const catalog = [
     1,
     "Slow-roasted in small batches with a touch of ghee and rock salt.",
     "Phool makhana (fox nuts), A2 ghee, Himalayan pink salt.",
-    "Our signature makhana is handpicked from the lotus ponds of VAIDHI ENTERPRISES and gently roasted in small batches. Every pearl is light, crisp and naturally low in calories.",
+    "Our signature makhana is handpicked from the lotus ponds of VAIDHI and gently roasted in small batches. Every pearl is light, crisp and naturally low in calories.",
   ],
   [
     "Peri Peri Punch Makhana",
@@ -126,7 +126,7 @@ const catalog = [
     "Only the top 5% of our harvest earns the Imperial grade. Extra-large ivory-white pearls are hand-sorted and slow-roasted.",
   ],
   [
-    "VAIDHI ENTERPRISES Discovery Combo",
+    "VAIDHI Discovery Combo",
     "vaidhi-enterprises-discovery-combo",
     "combos",
     "/images/seed/peri-peri-combo.jpg",
@@ -138,7 +138,7 @@ const catalog = [
     0,
     "Classic, Peri Peri and Pink Salt — the perfect tasting trio.",
     "Three assorted packs of roasted makhana with natural seasonings.",
-    "The VAIDHI ENTERPRISES Discovery Combo brings our classic, peri peri and Himalayan pink salt flavours together.",
+    "The VAIDHI Discovery Combo brings our classic, peri peri and Himalayan pink salt flavours together.",
   ],
   [
     "Family Feast Roasted Makhana",
@@ -171,7 +171,7 @@ const PRODUCT_CARE_INSTRUCTIONS =
   "Store in a cool, dry place away from direct sunlight. Reseal the pouch tightly after opening and consume within 15 days for the best crunch. Use a dry spoon.";
 
 const settings = [
-  ["store_name", "VAIDHI ENTERPRISES Makhana Co."],
+  ["store_name", "VAIDHI"],
   ["support_email", "enterprisesvaidhi@gmail.com"],
   ["support_phone", "+91 9470432601"],
   ["free_shipping_threshold", "499"],

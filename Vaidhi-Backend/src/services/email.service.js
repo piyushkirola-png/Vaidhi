@@ -89,4 +89,55 @@ async function sendInvoiceEmail(order, items) {
   return { sent: true };
 }
 
-module.exports = { sendInvoiceEmail, isConfigured };
+const CONTACT_TO = process.env.CONTACT_EMAIL;
+
+const SENDER_LABELS = {
+  customer: "Customer",
+  seller: "Seller",
+  bulk_buyer: "Bulk Buyer",
+  distributor: "Distributor",
+  other: "Other",
+};
+
+async function sendContactEmail({
+  name,
+  email,
+  phone,
+  subject,
+  message,
+  senderType,
+}) {
+  if (!isConfigured()) {
+    console.warn("Contact email skipped: SMTP is not configured");
+    return { skipped: true };
+  }
+
+  const roleLabel = SENDER_LABELS[senderType] || "Customer";
+  const from =
+    process.env.SMTP_FROM || `VAIDHI Website <${process.env.SMTP_USER}>`;
+
+  const html = `
+    <div style="font-family:Arial,Helvetica,sans-serif;color:#222;line-height:1.6">
+      <h2 style="color:#064E35;margin:0 0 12px">New contact enquiry</h2>
+      <p><strong>Sender type:</strong> ${roleLabel}</p>
+      <p><strong>Name:</strong> ${name}</p>
+      <p><strong>Email:</strong> ${email}</p>
+      <p><strong>Phone:</strong> ${phone || "—"}</p>
+      <p><strong>Subject:</strong> ${subject || "—"}</p>
+      <hr style="border:none;border-top:1px solid #ddd;margin:12px 0" />
+      <p style="white-space:pre-wrap">${message}</p>
+    </div>
+  `;
+
+  await getTransporter().sendMail({
+    from,
+    to: CONTACT_TO,
+    replyTo: email,
+    subject: `New enquiry [${roleLabel}] — ${subject || "Website contact"}`,
+    html,
+  });
+  console.log(`Contact email sent to ${CONTACT_TO}`);
+  return { sent: true };
+}
+
+module.exports = { sendInvoiceEmail, sendContactEmail, isConfigured };

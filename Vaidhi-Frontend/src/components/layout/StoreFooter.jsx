@@ -20,20 +20,20 @@ function WhatsAppIcon({ className = "h-4 w-4" }) {
 export function StoreFooter() {
   return (
     <footer className="hero-pattern text-lightgold">
-      <div className="mx-auto max-w-7xl px-4 py-14 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
+      <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8 md:py-14">
+        <div className="grid gap-8 md:grid-cols-2 md:gap-10 lg:grid-cols-12">
           {/* Brand + social */}
           <div className="lg:col-span-4">
             <Logo light />
-            <p className="mt-5 max-w-sm text-sm leading-7 text-lightgold/70">
+            <p className="mt-4 max-w-sm text-sm leading-7 text-lightgold/70 md:mt-5">
               From the sacred lotus ponds of Mithilanchal, Bihar to your table —
               honest, roasted makhana crafted in small batches and packed with
               care.
             </p>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+            <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-gold md:mt-4 md:text-xs md:tracking-[0.2em]">
               100% natural · No preservatives · Gluten free
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-4 flex flex-wrap gap-2.5 md:mt-5 md:gap-3">
               <a
                 href="https://wa.me/919470432601"
                 target="_blank"
@@ -76,7 +76,7 @@ export function StoreFooter() {
           {/* Explore */}
           <div className="lg:col-span-2">
             <h3 className="font-display text-lg text-cream">Explore</h3>
-            <div className="mt-4 flex flex-col gap-2.5 text-sm">
+            <div className="mt-3 flex flex-col gap-2 text-sm md:mt-4 md:gap-2.5">
               <Link href="/products" className="hover:text-gold">
                 Shop all products
               </Link>
@@ -98,7 +98,7 @@ export function StoreFooter() {
           {/* Customer care */}
           <div className="lg:col-span-2">
             <h3 className="font-display text-lg text-cream">Customer care</h3>
-            <div className="mt-4 flex flex-col gap-2.5 text-sm">
+            <div className="mt-3 flex flex-col gap-2 text-sm md:mt-4 md:gap-2.5">
               <Link href="/account" className="hover:text-gold">
                 My account
               </Link>
@@ -113,7 +113,7 @@ export function StoreFooter() {
             <h3 className="font-display text-lg text-cream">
               Visit &amp; talk
             </h3>
-            <div className="mt-4 space-y-3 text-sm text-lightgold/75">
+            <div className="mt-3 space-y-2.5 text-sm text-lightgold/75 md:mt-4 md:space-y-3">
               <p className="flex gap-3">
                 <MapPin className="h-4 w-4 shrink-0 text-gold" /> E/310 Naharpur
                 Road, Gurugram
@@ -121,7 +121,7 @@ export function StoreFooter() {
               <p className="flex gap-3">
                 <Phone className="h-4 w-4 shrink-0 text-gold" /> +91 9470432601
               </p>
-              <p className="flex gap-3">
+              <p className="flex gap-3 break-all">
                 <Mail className="h-4 w-4 shrink-0 text-gold" />{" "}
                 enterprisesvaidhi@gmail.com
               </p>
@@ -129,13 +129,13 @@ export function StoreFooter() {
           </div>
         </div>
 
-        <div className="gold-divider my-8" />
+        <div className="gold-divider my-6 md:my-8" />
         <div className="flex flex-col items-center justify-between gap-3 text-xs text-lightgold/55 md:flex-row">
           <p>
             © {new Date().getFullYear()} VAIDHI ENTERPRISES. All rights
             reserved.
           </p>
-          <div className="flex flex-wrap items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
             <Link href="/terms" className="hover:text-gold">
               Terms &amp; conditions
             </Link>
@@ -146,21 +146,23 @@ export function StoreFooter() {
         </div>
 
         {/* Centered legal block */}
-        <div className="gold-divider my-8" />
-        <div className="space-y-3 text-center">
-          <p className="text-xs uppercase tracking-[0.25em] text-gold">
+        <div className="gold-divider my-6 md:my-8" />
+        <div className="space-y-2 text-center md:space-y-3">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-gold md:text-xs">
             Marketed and Packed By
           </p>
-          <p className="font-display text-xl text-cream">VAIDHI ENTERPRISES</p>
-          <p className="mt-4 text-xs uppercase tracking-[0.25em] text-gold">
+          <p className="font-display text-lg text-cream md:text-xl">
+            VAIDHI ENTERPRISES
+          </p>
+          <p className="mt-3 text-[10px] uppercase tracking-[0.25em] text-gold md:mt-4 md:text-xs">
             Production &amp; Processing Address
           </p>
-          <address className="text-sm not-italic leading-6 text-lightgold/80">
+          <address className="text-xs not-italic leading-6 text-lightgold/80 md:text-sm">
             Village: Bankipur, Post Office: Kishanpur, Police Station:
             Kalyanpur, District: Samastipur, PIN Code: 848301, State: Bihar,
             Country: India
           </address>
-          <p className="text-xs text-lightgold/55">
+          <p className="text-[10px] text-lightgold/55 md:text-xs">
             FSSAI Lic. No. 10425820000123
           </p>
         </div>

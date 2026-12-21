@@ -1,21 +1,34 @@
 const { query, queryOne } = require("../config/database");
 const { success, asyncHandler } = require("../utils/response");
 const { validate, schemas } = require("../utils/validators");
+const { sendContactEmail } = require("../services/email.service");
 
 const createMessage = [
   validate(schemas.contact),
   asyncHandler(async (req, res) => {
     const input = req.validated;
+    const senderType = input.senderType || "customer";
     const result = await query(
-      "INSERT INTO contact_messages (name, email, phone, subject, message) VALUES (?, ?, ?, ?, ?)",
+      "INSERT INTO contact_messages (name, email, phone, subject, message, sender_type) VALUES (?, ?, ?, ?, ?, ?)",
       [
         input.name,
         input.email,
         input.phone || null,
         input.subject || null,
         input.message,
+        senderType,
       ],
     );
+    sendContactEmail({
+      name: input.name,
+      email: input.email,
+      phone: input.phone,
+      subject: input.subject,
+      message: input.message,
+      senderType,
+    }).catch((err) => {
+      console.error("Contact email failed (non-fatal):", err.message);
+    });
     return success(res, { id: result.insertId }, 201);
   }),
 ];
@@ -32,6 +45,7 @@ const listMessages = asyncHandler(async (_req, res) => {
       phone: row.phone,
       subject: row.subject,
       message: row.message,
+      senderType: row.sender_type || "customer",
       status: row.status,
       createdAt: row.created_at,
       updatedAt: row.updated_at,

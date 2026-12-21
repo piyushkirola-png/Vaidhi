@@ -27,27 +27,27 @@ const links = [
 
 export function Logo({ light = false }) {
   return (
-    <Link href="/" className="flex items-center gap-3">
+    <Link href="/" className="flex items-center gap-2 sm:gap-3">
       <Image
         src="/logo.png"
-        alt="VAIDHI ENTERPRISES"
+        alt="VAIDHI IN"
         width={44}
         height={44}
-        className="h-11 w-11 rounded-full object-contain"
+        className="h-8 w-8 rounded-full object-contain sm:h-11 sm:w-11"
         priority
       />
       <span className="leading-tight">
         <span
           className={classNames(
-            "block font-display text-[13px] font-semibold uppercase tracking-[0.28em]",
+            "block font-display text-[10px] font-semibold uppercase tracking-[0.2em] sm:text-[13px] sm:tracking-[0.28em]",
             light ? "text-lightgold" : "text-brown",
           )}
         >
-          VAIDHI ENTERPRISES
+          VAIDHI IN
         </span>
         <span
           className={classNames(
-            "mt-0.5 block text-[9px] font-medium uppercase tracking-[0.32em]",
+            "mt-0.5 block text-[7px] font-medium uppercase tracking-[0.22em] sm:text-[9px] sm:tracking-[0.32em]",
             light ? "text-cream/70" : "text-emerald/70",
           )}
         >
@@ -58,21 +58,29 @@ export function Logo({ light = false }) {
   );
 }
 
-function SearchBar() {
+function SearchDropdown({ onClose, mobile = false }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const boxRef = useRef(null);
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (mobile) inputRef.current?.focus();
+  }, [mobile]);
 
   useEffect(() => {
     function handleClick(e) {
-      if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false);
+      if (boxRef.current && !boxRef.current.contains(e.target)) {
+        if (mobile) onClose?.();
+        else setOpen(false);
+      }
     }
     document.addEventListener("mousedown", handleClick);
     return () => document.removeEventListener("mousedown", handleClick);
-  }, []);
+  }, [mobile, onClose]);
 
   useEffect(() => {
     if (!query.trim()) {
@@ -105,14 +113,19 @@ function SearchBar() {
     e.preventDefault();
     if (!query.trim()) return;
     setOpen(false);
+    onClose?.();
     router.push(`/products?search=${encodeURIComponent(query.trim())}`);
   }
 
   return (
-    <div ref={boxRef} className="relative hidden lg:block">
+    <div
+      ref={boxRef}
+      className={mobile ? "relative w-full" : "relative hidden lg:block"}
+    >
       <form onSubmit={handleSubmit} className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald/60" />
         <input
+          ref={inputRef}
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);
@@ -120,11 +133,19 @@ function SearchBar() {
           }}
           onFocus={() => setOpen(true)}
           placeholder="Search products..."
-          className="w-44 rounded-full border border-emerald/20 bg-white py-2 pl-9 pr-3 text-sm text-emerald placeholder:text-emerald/40 focus:w-60 transition-all"
+          className={classNames(
+            "rounded-full border border-emerald/20 bg-white py-2 pl-9 pr-3 text-sm text-emerald placeholder:text-emerald/40 transition-all",
+            mobile ? "w-full" : "w-44 focus:w-60",
+          )}
         />
       </form>
       {open && query.trim() && (
-        <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-emerald/10 bg-white p-2 shadow-xl">
+        <div
+          className={classNames(
+            "mt-2 rounded-2xl border border-emerald/10 bg-white p-2 shadow-xl",
+            mobile ? "w-full" : "absolute right-0 w-72",
+          )}
+        >
           {loading ? (
             <p className="px-3 py-2 text-xs text-slate-500">Searching...</p>
           ) : results.length > 0 ? (
@@ -133,12 +154,15 @@ function SearchBar() {
                 <Link
                   key={product.id}
                   href={`/products/${product.slug}`}
-                  onClick={() => setOpen(false)}
+                  onClick={() => {
+                    setOpen(false);
+                    onClose?.();
+                  }}
                   className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-cream"
                 >
-                  {product.images?.[0] && (
+                  {product.image && (
                     <Image
-                      src={product.images[0]}
+                      src={product.image}
                       alt={product.name}
                       width={36}
                       height={36}
@@ -155,14 +179,19 @@ function SearchBar() {
               ))}
               <Link
                 href={`/products?search=${encodeURIComponent(query.trim())}`}
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setOpen(false);
+                  onClose?.();
+                }}
                 className="mt-1 block rounded-xl bg-emerald px-3 py-2 text-center text-xs font-semibold text-white hover:bg-forest"
               >
                 Show All Results
               </Link>
             </>
           ) : (
-            <p className="px-3 py-2 text-xs text-slate-500">No products found.</p>
+            <p className="px-3 py-2 text-xs text-slate-500">
+              No products found.
+            </p>
           )}
         </div>
       )}
@@ -176,6 +205,7 @@ export function StoreHeader() {
   const { user, cartCount, wishlistIds, logout, notify } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   async function handleLogout() {
     await logout();
@@ -187,24 +217,24 @@ export function StoreHeader() {
 
   return (
     <header className="sticky top-0 z-50">
-      <div className="overflow-hidden bg-deep py-2 text-[11px] tracking-wide text-lightgold">
+      <div className="overflow-hidden bg-deep py-1.5 text-[10px] tracking-wide text-lightgold sm:py-2 sm:text-[11px]">
         <div className="animate-marquee flex w-max whitespace-nowrap">
           <span className="px-4">
             Complimentary shipping above ₹499 ✦ Use code
             <span className="ml-1 font-semibold text-gold">WELCOME10</span> for
-            10% off ✦ All Products, One Destination ✦ VAIDHI ENTERPRISES ✦
-            Farm-direct from Mithilanchal, Bihar
+            10% off ✦ All Products, One Destination ✦ VAIDHI ✦ Farm-direct from
+            Mithilanchal, Bihar
           </span>
           <span className="px-4">
             Complimentary shipping above ₹499 ✦ Use code
             <span className="ml-1 font-semibold text-gold">WELCOME10</span> for
-            10% off ✦ All Products, One Destination ✦ VAIDHI ENTERPRISES ✦
-            Farm-direct from Mithilanchal, Bihar
+            10% off ✦ All Products, One Destination ✦ VAIDHI ✦ Farm-direct from
+            Mithilanchal, Bihar
           </span>
         </div>
       </div>
       <div className="border-b border-emerald/10 bg-cream/95 backdrop-blur-md">
-        <div className="mx-auto flex h-[78px] max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
+        <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-2 px-3 sm:h-[78px] sm:gap-4 sm:px-4 lg:px-8">
           <Logo />
           <nav className="hidden items-center gap-6 xl:flex">
             {links.map((link) => (
@@ -223,11 +253,18 @@ export function StoreHeader() {
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-1.5">
-            <SearchBar />
+          <div className="flex items-center gap-0.5 sm:gap-1.5">
+            <SearchDropdown />
+            <button
+              onClick={() => setSearchOpen((v) => !v)}
+              className="rounded-full p-2 text-emerald transition hover:bg-emerald/5 lg:hidden"
+              aria-label="Search"
+            >
+              <Search className="h-5 w-5" />
+            </button>
             <Link
               href="/wishlist"
-              className="relative rounded-full p-2.5 text-emerald transition hover:bg-emerald/5"
+              className="relative rounded-full p-2 text-emerald transition hover:bg-emerald/5 sm:p-2.5"
               aria-label="Wishlist"
             >
               <Heart className="h-5 w-5" />
@@ -239,7 +276,7 @@ export function StoreHeader() {
             </Link>
             <Link
               href="/cart"
-              className="relative rounded-full p-2.5 text-emerald transition hover:bg-emerald/5"
+              className="relative rounded-full p-2 text-emerald transition hover:bg-emerald/5 sm:p-2.5"
               aria-label="Cart"
             >
               <ShoppingBag className="h-5 w-5" />
@@ -308,7 +345,7 @@ export function StoreHeader() {
               </Link>
             )}
             <button
-              className="ml-1 rounded-full p-2 text-emerald xl:hidden"
+              className="rounded-full p-2 text-emerald xl:hidden"
               onClick={() => setMobileOpen((value) => !value)}
               aria-label="Menu"
             >
@@ -320,6 +357,14 @@ export function StoreHeader() {
             </button>
           </div>
         </div>
+
+        {/* Mobile search bar */}
+        {searchOpen && (
+          <div className="border-t border-emerald/10 bg-cream px-3 py-3 lg:hidden">
+            <SearchDropdown mobile onClose={() => setSearchOpen(false)} />
+          </div>
+        )}
+
         {mobileOpen && (
           <nav className="border-t border-emerald/10 bg-cream px-4 py-4 xl:hidden">
             {links.map((link) => (

@@ -30,7 +30,7 @@ function buildInvoicePdf(order, items) {
         margin: 40,
         info: {
           Title: `Invoice ${order.orderNumber}`,
-          Author: "VAIDHI ENTERPRISES Makhana Co.",
+          Author: "VAIDHI",
         },
       });
       const chunks = [];
@@ -45,7 +45,7 @@ function buildInvoicePdf(order, items) {
       const RIGHT_X = PAGE_W - M;
 
       const companyName =
-        process.env.INVOICE_COMPANY_NAME || "VAIDHI ENTERPRISES Makhana Co.";
+        process.env.INVOICE_COMPANY_NAME || "VAIDHI";
       const companyAddress =
         process.env.INVOICE_COMPANY_ADDRESS ||
         "E/310 Naharpur Road, Gurugram, Haryana";

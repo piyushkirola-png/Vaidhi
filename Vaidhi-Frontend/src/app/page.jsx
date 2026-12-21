@@ -107,10 +107,10 @@ function BannerSlider() {
             className="relative block w-full shrink-0"
             aria-label={`Banner ${i + 1}`}
           >
-            <div className="relative h-[42vh] w-full sm:h-[52vh] md:h-[60vh] lg:h-[68vh]">
+            <div className="relative h-[36svh] w-full sm:h-[48vh] md:h-[58vh] lg:h-[68vh]">
               <Image
                 src={src}
-                alt={`VAIDHI ENTERPRISES banner ${i + 1}`}
+                alt={`VAIDHI banner ${i + 1}`}
                 fill
                 priority={i === 0}
                 sizes="100vw"
@@ -120,7 +120,7 @@ function BannerSlider() {
           </Link>
         ))}
       </div>
-      <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
+      <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 sm:bottom-4">
         {banners.map((_, i) => (
           <button
             key={i}
@@ -144,22 +144,19 @@ export default function HomePage() {
   useEffect(() => {
     let active = true;
     Promise.all([
-      productService.list({ featured: "true", limit: 4 }),
-      productService.list({
-        bestSelling: "true",
-        sort: "popularity",
-        limit: 4,
-      }),
+      productService.list({ limit: 100, sort: "newest" }),
       productService.categories(),
     ])
-      .then(([featuredData, bestData, categoryData]) => {
+      .then(([allData, categoryData]) => {
         if (!active) return;
-        setFeatured(featuredData.products || []);
-        setBestSelling(bestData.products || []);
+        const all = allData.products || [];
+        const shuffled = [...all].sort(() => Math.random() - 0.5);
+        const random30 = shuffled.slice(0, 30);
+
+        setFeatured(random30);
+        setBestSelling(random30);
         setCategories(
-          (categoryData.categories || []).filter(
-            (category) => category.isActive,
-          ),
+          (categoryData.categories || []).filter((c) => c.isActive),
         );
       })
       .catch(() => {
@@ -179,12 +176,12 @@ export default function HomePage() {
       <BannerSlider />
 
       <section className="border-b border-emerald/10 bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-10 md:grid-cols-4 lg:px-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-4 py-7 md:grid-cols-4 md:gap-8 md:py-10 lg:px-8">
           {[
             {
               icon: Leaf,
               title: "Farm direct",
-              text: "Sourced from VAIDHI ENTERPRISES",
+              text: "Sourced from VAIDHI",
             },
             { icon: Award, title: "Premium grade", text: "Hand-sorted pearls" },
             {
@@ -198,15 +195,15 @@ export default function HomePage() {
               text: "Small batch roasting",
             },
           ].map((item) => (
-            <div key={item.title} className="flex items-center gap-4">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-cream text-emerald">
-                <item.icon className="h-7 w-7" />
+            <div key={item.title} className="flex items-center gap-3 md:gap-4">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-cream text-emerald md:h-14 md:w-14">
+                <item.icon className="h-5 w-5 md:h-7 md:w-7" />
               </span>
               <div>
-                <p className="text-base font-bold text-emerald md:text-lg">
+                <p className="text-sm font-bold text-emerald md:text-lg">
                   {item.title}
                 </p>
-                <p className="text-sm text-slate-600 md:text-base">
+                <p className="text-xs text-slate-600 md:text-base">
                   {item.text}
                 </p>
               </div>
@@ -215,58 +212,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="cream-pattern py-16 md:py-24">
+      <section className="bg-white py-12 md:py-24">
         <div className="mx-auto max-w-7xl px-4 lg:px-8">
-          <SectionHeading
-            eyebrow="Our collections"
-            title="A flavour for every ritual"
-            description="From quiet morning chai to festive gifting, discover makhana made with intention."
-          />
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.map((category) => (
-              <Link
-                key={category.id}
-                href={`/products?category=${category.slug}`}
-                className="group relative h-80 overflow-hidden rounded-2xl"
-              >
-                {category.image ? (
-                  <Image
-                    src={category.image}
-                    alt={category.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 25vw"
-                    className="object-cover transition duration-700 group-hover:scale-110"
-                  />
-                ) : (
-                  <div className="grid h-full w-full place-items-center bg-emerald/20 text-4xl">
-                    🪷
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-deep via-deep/35 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-6">
-                  <p className="text-[10px] uppercase tracking-[0.25em] text-gold">
-                    {category.productCount} products
-                  </p>
-                  <h3 className="mt-1 font-display text-2xl text-cream">
-                    {category.name}
-                  </h3>
-                  <p className="mt-2 line-clamp-2 text-xs leading-5 text-lightgold/75">
-                    {category.description}
-                  </p>
-                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-gold">
-                    Explore{" "}
-                    <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-white py-16 md:py-24">
-        <div className="mx-auto max-w-7xl px-4 lg:px-8">
-          <div className="flex flex-col items-end justify-between gap-6 md:flex-row">
+          <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end md:gap-6">
             <SectionHeading
               align="left"
               eyebrow="The signature edit"
@@ -280,78 +228,82 @@ export default function HomePage() {
               View all products →
             </Link>
           </div>
-          <div className="mt-10 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:mt-10 md:gap-4 lg:grid-cols-5">
             {featured.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} compact />
             ))}
           </div>
         </div>
       </section>
 
-      {/* NEW SECTION: Goodness you can feel */}
-      <section className="cream-pattern py-16 md:py-24">
+      {/* Goodness you can feel */}
+      <section className="cream-pattern py-12 md:py-24">
         <div className="mx-auto max-w-7xl px-4 lg:px-8">
           <div className="text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-brown">
               Goodness you can feel
             </p>
-            <h2 className="mt-3 font-display text-3xl text-emerald md:text-4xl lg:text-5xl">
+            <h2 className="mt-3 font-display text-2xl text-emerald sm:text-3xl md:text-4xl lg:text-5xl">
               An ancient superfood, made for modern life
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-8 text-slate-600">
+            <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 md:text-base md:leading-8">
               Makhana is naturally low in calories, gluten-free and rich in
               plant protein, magnesium and antioxidants — no shortcuts, no
               compromise.
             </p>
           </div>
 
-          <div className="mt-14 grid items-center gap-10 lg:grid-cols-[1fr_auto_1fr]">
+          <div className="mt-10 grid items-center gap-6 md:mt-14 md:gap-10 lg:grid-cols-[1fr_auto_1fr]">
             {/* Left 3 use-cases */}
-            <div className="grid gap-8 sm:grid-cols-1">
+            <div className="grid gap-4 md:gap-8 sm:grid-cols-1">
               {makhanaUses.slice(0, 3).map((use) => (
                 <div
                   key={use.title}
-                  className="flex items-center gap-4 rounded-2xl border border-emerald/10 bg-white/70 p-4 lg:flex-row-reverse lg:text-right"
+                  className="flex items-center gap-3 rounded-2xl border border-emerald/10 bg-white/70 p-3 md:gap-4 md:p-4 lg:flex-row-reverse lg:text-right"
                 >
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-emerald text-gold">
-                    <use.icon className="h-7 w-7" />
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-emerald text-gold md:h-14 md:w-14">
+                    <use.icon className="h-5 w-5 md:h-7 md:w-7" />
                   </span>
                   <div>
-                    <h3 className="font-display text-lg text-emerald">
+                    <h3 className="font-display text-base text-emerald md:text-lg">
                       {use.title}
                     </h3>
-                    <p className="mt-1 text-sm text-slate-600">{use.text}</p>
+                    <p className="mt-0.5 text-xs text-slate-600 md:mt-1 md:text-sm">
+                      {use.text}
+                    </p>
                   </div>
                 </div>
               ))}
             </div>
 
             {/* Center image */}
-            <div className="relative mx-auto h-[280px] w-[280px] overflow-hidden rounded-full border-[14px] border-emerald/10 bg-white shadow-xl sm:h-[360px] sm:w-[360px] lg:h-[420px] lg:w-[420px]">
+            <div className="relative mx-auto h-[220px] w-[220px] overflow-hidden rounded-full border-[10px] border-emerald/10 bg-white shadow-xl sm:h-[300px] sm:w-[300px] sm:border-[14px] lg:h-[420px] lg:w-[420px]">
               <Image
                 src="/images/beatuy-1.webp"
                 alt="Bowl of makhana with dry fruits"
                 fill
-                sizes="(max-width: 640px) 280px, (max-width: 1024px) 360px, 420px"
+                sizes="(max-width: 640px) 220px, (max-width: 1024px) 300px, 420px"
                 className="object-cover"
               />
             </div>
 
             {/* Right 3 use-cases */}
-            <div className="grid gap-8 sm:grid-cols-1">
+            <div className="grid gap-4 md:gap-8 sm:grid-cols-1">
               {makhanaUses.slice(3, 6).map((use) => (
                 <div
                   key={use.title}
-                  className="flex items-center gap-4 rounded-2xl border border-emerald/10 bg-white/70 p-4"
+                  className="flex items-center gap-3 rounded-2xl border border-emerald/10 bg-white/70 p-3 md:gap-4 md:p-4"
                 >
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-emerald text-gold">
-                    <use.icon className="h-7 w-7" />
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-emerald text-gold md:h-14 md:w-14">
+                    <use.icon className="h-5 w-5 md:h-7 md:w-7" />
                   </span>
                   <div>
-                    <h3 className="font-display text-lg text-emerald">
+                    <h3 className="font-display text-base text-emerald md:text-lg">
                       {use.title}
                     </h3>
-                    <p className="mt-1 text-sm text-slate-600">{use.text}</p>
+                    <p className="mt-0.5 text-xs text-slate-600 md:mt-1 md:text-sm">
+                      {use.text}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -359,7 +311,7 @@ export default function HomePage() {
           </div>
 
           {/* Summary benefit pills */}
-          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-3 sm:grid-cols-2 md:mt-14 md:gap-4 lg:grid-cols-4">
             {[
               {
                 icon: Zap,
@@ -384,15 +336,15 @@ export default function HomePage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-emerald/10 bg-white p-5 shadow-sm"
+                className="rounded-2xl border border-emerald/10 bg-white p-4 shadow-sm md:p-5"
               >
-                <span className="inline-grid h-10 w-10 place-items-center rounded-full bg-cream text-emerald">
-                  <item.icon className="h-5 w-5" />
+                <span className="inline-grid h-9 w-9 place-items-center rounded-full bg-cream text-emerald md:h-10 md:w-10">
+                  <item.icon className="h-4 w-4 md:h-5 md:w-5" />
                 </span>
-                <h3 className="mt-3 font-display text-lg text-emerald">
+                <h3 className="mt-2 font-display text-base text-emerald md:mt-3 md:text-lg">
                   {item.title}
                 </h3>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
+                <p className="mt-1 text-xs leading-5 text-slate-600 md:text-sm md:leading-6">
                   {item.text}
                 </p>
               </div>
@@ -401,40 +353,42 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-white py-16 md:py-24">
+      <section className="bg-white py-12 md:py-24">
         <div className="mx-auto max-w-7xl px-4 lg:px-8">
           <SectionHeading
             eyebrow="Community favourites"
             title="Our bestsellers"
             description="The pouches our customers reorder again and again."
           />
-          <div className="mt-10 grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:mt-10 md:gap-4 lg:grid-cols-5">
             {bestSelling.map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCard key={product.id} product={product} compact />
             ))}
           </div>
         </div>
       </section>
 
-      <section className="hero-pattern py-16 md:py-24">
+      <section className="hero-pattern py-12 md:py-24">
         <div className="mx-auto max-w-7xl px-4 lg:px-8">
           <SectionHeading
             light
             eyebrow="Words from our table"
             title="Loved across India"
           />
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
+          <div className="mt-8 grid gap-4 md:mt-12 md:gap-6 md:grid-cols-3">
             {testimonials.map((testimonial) => (
               <figure
                 key={testimonial.name}
-                className="rounded-2xl border border-gold/20 bg-white/5 p-7"
+                className="rounded-2xl border border-gold/20 bg-white/5 p-5 md:p-7"
               >
-                <div className="text-lg tracking-widest text-gold">★★★★★</div>
-                <blockquote className="mt-4 text-sm leading-7 text-lightgold/85">
+                <div className="text-base tracking-widest text-gold md:text-lg">
+                  ★★★★★
+                </div>
+                <blockquote className="mt-3 text-sm leading-7 text-lightgold/85 md:mt-4">
                   “{testimonial.quote}”
                 </blockquote>
-                <figcaption className="mt-6 border-t border-gold/15 pt-4">
-                  <p className="font-display text-lg text-cream">
+                <figcaption className="mt-5 border-t border-gold/15 pt-4 md:mt-6">
+                  <p className="font-display text-base text-cream md:text-lg">
                     {testimonial.name}
                   </p>
                   <p className="text-xs text-gold">{testimonial.city}</p>
@@ -445,23 +399,23 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-cream py-16 md:py-24">
+      <section className="bg-cream py-12 md:py-24">
         <div className="mx-auto max-w-6xl px-4 text-center">
           <p className="text-xs uppercase tracking-[0.3em] text-brown">
             Our promise
           </p>
-          <h2 className="mt-4 font-display text-3xl leading-tight text-emerald sm:text-4xl lg:whitespace-nowrap lg:text-5xl">
+          <h2 className="mt-3 font-display text-2xl leading-tight text-emerald sm:text-3xl md:mt-4 md:text-4xl lg:whitespace-nowrap lg:text-5xl">
             THE PRIDE OF MITHILANCHAL, BIHAR
           </h2>
-          <p className="mt-4 font-display text-2xl text-brown md:text-3xl">
+          <p className="mt-3 font-display text-xl text-brown md:mt-4 md:text-3xl">
             The Authentic Taste of Mithila.
           </p>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-slate-600">
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 md:mt-5 md:text-base md:leading-8">
             Every pack lists every ingredient. Every batch is roasted, tasted
             and sealed by people who care. If it isn&apos;t good enough for our
             family, it never reaches yours.
           </p>
-          <div className="mt-10 flex flex-wrap justify-center gap-4 lg:flex-nowrap">
+          <div className="mt-8 flex flex-wrap justify-center gap-3 md:mt-10 md:gap-4 lg:flex-nowrap">
             {[
               "100% Natural Ingredients",
               "12g Protein per 100g",
@@ -469,14 +423,14 @@ export default function HomePage() {
             ].map((item) => (
               <span
                 key={item}
-                className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border-2 border-gold/40 bg-white px-6 py-3 text-sm font-bold uppercase tracking-wide text-emerald shadow-sm md:text-base"
+                className="inline-flex items-center gap-1.5 rounded-full border-2 border-gold/40 bg-white px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-emerald shadow-sm sm:text-xs md:gap-2 md:px-6 md:py-3 md:text-base"
               >
-                <Sparkles className="h-5 w-5 text-gold" />
+                <Sparkles className="h-4 w-4 shrink-0 text-gold md:h-5 md:w-5" />
                 {item}
               </span>
             ))}
           </div>
-          <div className="mt-10">
+          <div className="mt-8 md:mt-10">
             <Link href="/products">
               <Button variant="gold" size="lg">
                 Explore all products <ArrowRight className="h-4 w-4" />

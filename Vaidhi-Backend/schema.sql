@@ -112,10 +112,10 @@ CREATE TABLE
     slug VARCHAR(200) NOT NULL,
     ingredients TEXT,
     weight VARCHAR(60) NOT NULL,
-    weight_kg DECIMAL(8,3) DEFAULT NULL,
-    length_cm DECIMAL(8,2) DEFAULT NULL,
-    width_cm DECIMAL(8,2) DEFAULT NULL,
-    height_cm DECIMAL(8,2) DEFAULT NULL,
+    weight_kg DECIMAL(8, 3) DEFAULT NULL,
+    length_cm DECIMAL(8, 2) DEFAULT NULL,
+    width_cm DECIMAL(8, 2) DEFAULT NULL,
+    height_cm DECIMAL(8, 2) DEFAULT NULL,
     price DECIMAL(10, 2) NOT NULL,
     discount_price DECIMAL(10, 2) DEFAULT NULL,
     expiry_date DATE DEFAULT NULL,
@@ -244,8 +244,8 @@ CREATE TABLE
     order_status VARCHAR(30) NOT NULL DEFAULT 'pending',
     payment_gateway VARCHAR(30) DEFAULT NULL,
     gateway_order_id VARCHAR(120) DEFAULT NULL,
-    fship_shipping_cost DECIMAL(10,2) DEFAULT NULL,
-    fship_cod_charge DECIMAL(10,2) DEFAULT NULL,
+    fship_shipping_cost DECIMAL(10, 2) DEFAULT NULL,
+    fship_cod_charge DECIMAL(10, 2) DEFAULT NULL,
     waybill VARCHAR(80) DEFAULT NULL,
     fship_order_id VARCHAR(80) DEFAULT NULL,
     courier_id INT DEFAULT NULL,
@@ -255,7 +255,7 @@ CREATE TABLE
     shipping_remark VARCHAR(500) DEFAULT NULL,
     shipping_location VARCHAR(255) DEFAULT NULL,
     tracking_last_synced_at DATETIME DEFAULT NULL,
-  pickup_registered_at DATETIME DEFAULT NULL,
+    pickup_registered_at DATETIME DEFAULT NULL,
     fship_route_code VARCHAR(40) DEFAULT NULL,
     shipment_created_at DATETIME DEFAULT NULL,
     shipment_cancelled_at DATETIME DEFAULT NULL,
@@ -284,10 +284,10 @@ CREATE TABLE
     product_name VARCHAR(200) NOT NULL,
     product_image TEXT,
     weight VARCHAR(60) DEFAULT NULL,
-    weight_kg DECIMAL(8,3) DEFAULT NULL,
-    length_cm DECIMAL(8,2) DEFAULT NULL,
-    width_cm DECIMAL(8,2) DEFAULT NULL,
-    height_cm DECIMAL(8,2) DEFAULT NULL,
+    weight_kg DECIMAL(8, 3) DEFAULT NULL,
+    length_cm DECIMAL(8, 2) DEFAULT NULL,
+    width_cm DECIMAL(8, 2) DEFAULT NULL,
+    height_cm DECIMAL(8, 2) DEFAULT NULL,
     price DECIMAL(10, 2) NOT NULL,
     quantity INT NOT NULL,
     total DECIMAL(10, 2) NOT NULL,
@@ -347,6 +347,7 @@ CREATE TABLE
     phone VARCHAR(20) DEFAULT NULL,
     subject VARCHAR(200) DEFAULT NULL,
     message TEXT NOT NULL,
+    sender_type VARCHAR(40) NOT NULL DEFAULT 'customer',
     status VARCHAR(30) NOT NULL DEFAULT 'new',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -411,7 +412,6 @@ CREATE TABLE
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   );
 
-  
 CREATE TABLE
   IF NOT EXISTS shipment_tracking (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -424,7 +424,7 @@ CREATE TABLE
     shipment_journey INT DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY shipment_tracking_unique (waybill, event_datetime, status, remark(191)),
+    UNIQUE KEY shipment_tracking_unique (waybill, event_datetime, status, remark (191)),
     KEY shipment_tracking_order_idx (order_id),
     CONSTRAINT shipment_tracking_order_fk FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
   ) ENGINE = InnoDB;

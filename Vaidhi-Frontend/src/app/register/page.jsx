@@ -24,7 +24,7 @@ export default function RegisterPage() {
     try {
       await api.post("/api/auth/register", form);
       await refreshSession();
-      notify("Welcome to VAIDHI ENTERPRISES Makhana Co.!");
+      notify("Welcome to VAIDHI!");
       router.push("/");
       router.refresh();
     } catch (err) {

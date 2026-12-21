@@ -179,6 +179,9 @@ const schemas = {
     phone: z.string().max(20).optional().or(z.literal("")),
     subject: z.string().max(1000).optional().or(z.literal("")),
     message: z.string().trim().min(10).max(5000),
+    senderType: z
+      .enum(["customer", "seller", "bulk_buyer", "distributor", "other"])
+      .optional(),
   }),
   coupon: z.object({
     code: z.string().trim().min(2).max(40),

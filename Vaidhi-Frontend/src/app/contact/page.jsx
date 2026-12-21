@@ -1,13 +1,22 @@
 "use client";
 import { useState } from "react";
 import { Mail, MapPin, Phone, Send, MessageCircle } from "lucide-react";
-import { Button, Input, PageHero, Textarea } from "@/components/ui";
+import { Button, Input, PageHero, Select, Textarea } from "@/components/ui";
 import { api } from "@/utils/helpers";
 import { useApp } from "@/context/Providers";
+
+const senderOptions = [
+  { value: "customer", label: "Customer" },
+  { value: "seller", label: "Seller" },
+  { value: "bulk_buyer", label: "Bulk Buyer" },
+  { value: "distributor", label: "Distributor" },
+  { value: "other", label: "Other" },
+];
 
 export default function ContactPage() {
   const { notify } = useApp();
   const [form, setForm] = useState({
+    senderType: "customer",
     name: "",
     email: "",
     phone: "",
@@ -21,8 +30,15 @@ export default function ContactPage() {
     setLoading(true);
     try {
       await api.post("/api/contact", form);
-      notify("Message received. We’ll get back to you within 24 hours.");
-      setForm({ name: "", email: "", phone: "", subject: "", message: "" });
+      notify("Message received. We'll get back to you within 24 hours.");
+      setForm({
+        senderType: "customer",
+        name: "",
+        email: "",
+        phone: "",
+        subject: "",
+        message: "",
+      });
     } catch (error) {
       notify(
         error instanceof Error ? error.message : "Could not send message",
@@ -36,26 +52,26 @@ export default function ContactPage() {
   return (
     <>
       <PageHero
-        crumb="We’re here to help"
+        crumb="We're here to help"
         title="Contact us"
         subtitle="Questions about an order, sourcing or gifting? Write to us — a real person will reply."
       />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 lg:grid-cols-[1fr_1.3fr] lg:px-8">
         <div>
           <h2 className="font-display text-3xl text-emerald">
-            Let’s talk makhana
+            Let's talk makhana
           </h2>
           <p className="mt-3 text-sm leading-7 text-slate-600">
             Our care team is available Monday to Saturday, 9:00 AM – 6:00 PM
             IST.
           </p>
-          
+
           <div className="mt-8 space-y-5">
             {[
-              { 
-                icon: Phone, 
-                title: "Order Related Enquiry", 
-                text: "Himanshu Kumar: +91 8882492576, +91 7859022259" 
+              {
+                icon: Phone,
+                title: "Order Related Enquiry",
+                text: "Himanshu Kumar: +91 8882492576, +91 7859022259",
               },
               {
                 icon: Mail,
@@ -77,26 +93,46 @@ export default function ContactPage() {
                 </span>
                 <div>
                   <p className="font-semibold text-emerald">{item.title}</p>
-                  <p className="mt-1 text-sm text-slate-600 leading-relaxed">{item.text}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                    {item.text}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 rounded-2xl bg-emerald/5 p-5 text-sm text-slate-600 border border-emerald/10">
-            <p className="font-semibold text-emerald flex items-center gap-2 mb-1">
+          <div className="mt-6 rounded-2xl border border-emerald/10 bg-emerald/5 p-5 text-sm text-slate-600">
+            <p className="mb-1 flex items-center gap-2 font-semibold text-emerald">
               <MessageCircle className="h-4 w-4" /> Customer Feedback
             </p>
-            <p>Please feel free to give us a chance to help, answer your queries, and work on your feedback.</p>
+            <p>
+              Please feel free to give us a chance to help, answer your queries,
+              and work on your feedback.
+            </p>
           </div>
         </div>
 
         <form
           onSubmit={(event) => void submit(event)}
-          className="rounded-3xl border border-emerald/10 bg-white p-6 card-shadow md:p-8 h-fit"
+          className="card-shadow h-fit rounded-3xl border border-emerald/10 bg-white p-6 md:p-8"
         >
           <h2 className="font-display text-2xl text-emerald">Send a message</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+
+          <div className="mt-5">
+            <Select
+              label="You are"
+              value={form.senderType}
+              onChange={(e) => setForm({ ...form, senderType: e.target.value })}
+            >
+              {senderOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Input
               label="Your name"
               required
@@ -132,7 +168,12 @@ export default function ContactPage() {
               />
             </div>
           </div>
-          <Button type="submit" loading={loading} size="lg" className="mt-6 w-full sm:w-auto">
+          <Button
+            type="submit"
+            loading={loading}
+            size="lg"
+            className="mt-6 w-full sm:w-auto"
+          >
             <Send className="h-4 w-4" /> Send message
           </Button>
         </form>

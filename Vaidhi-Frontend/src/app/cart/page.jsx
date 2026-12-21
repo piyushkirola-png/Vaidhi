@@ -137,7 +137,7 @@ export default function CartPage() {
             action={
               <Link href="/products">
                 <Button variant="primary">
-                  Explore makhana <ArrowRight className="h-4 w-4" />
+                  Explore more <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
             }

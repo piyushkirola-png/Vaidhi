@@ -31,12 +31,28 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
   background: var(--cream);
   color: var(--ink);
   font-family: var(--font-body);
+}
+
+img {
+  max-width: 100%;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
 }
 
 ::selection {
@@ -143,8 +159,12 @@ textarea:focus {
 }
 
 @keyframes marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 .animate-marquee {
@@ -153,4 +173,10 @@ textarea:focus {
 
 .animate-marquee:hover {
   animation-play-state: paused;
+}
+
+@media (max-width: 640px) {
+  .font-display {
+    letter-spacing: -0.01em;
+  }
 }

@@ -2,10 +2,11 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Heart, Minus, Plus, ShoppingBag, Star, Truck } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp, useRequireAuth } from "@/context/Providers";
 import { Badge, Button } from "@/components/ui";
 import { api, discountPercent, formatPrice } from "@/utils/helpers";
+
 export function ProductPurchase({ product, images }) {
   const router = useRouter();
   const requireAuth = useRequireAuth();
@@ -16,9 +17,18 @@ export function ProductPurchase({ product, images }) {
   const [selected, setSelected] = useState(gallery[0] || "");
   const [quantity, setQuantity] = useState(moq);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (gallery.length && !gallery.includes(selected)) {
+      setSelected(gallery[0]);
+    }
+  }, [product?.id]);
+
   const wished = wishlistIds.includes(product.id);
   const discount = discountPercent(product.price, product.discountPrice);
   const finalPrice = product.discountPrice || product.price;
+  const thumbs = gallery.filter((img) => img !== selected).slice(0, 4);
+
   async function addToCart(redirect = false) {
     if (!requireAuth()) {
       router.push("/login");
@@ -39,6 +49,7 @@ export function ProductPurchase({ product, images }) {
       setBusy(false);
     }
   }
+
   async function toggleWishlist() {
     if (!requireAuth()) {
       router.push("/login");
@@ -60,10 +71,34 @@ export function ProductPurchase({ product, images }) {
       );
     }
   }
+
   return (
     <div className="grid gap-10 lg:grid-cols-2">
-      <div>
-        <div className="relative aspect-square overflow-hidden rounded-3xl border border-emerald/10 bg-white">
+      {/* Gallery: thumbs left (desktop) / thumbs bottom (mobile) + big right */}
+      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-start">
+        {/* Thumbs column */}
+        {thumbs.length > 0 && (
+          <div className="flex flex-row gap-2 overflow-x-auto sm:w-[88px] sm:flex-col sm:overflow-visible">
+            {thumbs.map((image) => (
+              <button
+                key={image}
+                onClick={() => setSelected(image)}
+                className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 border-emerald/15 transition hover:border-gold sm:h-20 sm:w-20"
+              >
+                <Image
+                  src={image}
+                  alt=""
+                  fill
+                  sizes="80px"
+                  className="object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Big image */}
+        <div className="relative aspect-square flex-1 overflow-hidden rounded-3xl border border-emerald/10 bg-white">
           {selected ? (
             <Image
               src={selected}
@@ -77,36 +112,19 @@ export function ProductPurchase({ product, images }) {
             <div className="grid h-full place-items-center text-7xl">🪷</div>
           )}
           {discount > 0 && (
-            <Badge className="absolute left-5 top-5 bg-gold px-3 py-1.5 text-sm text-deep">
+            <Badge className="absolute left-4 top-4 bg-gold px-3 py-1.5 text-sm text-deep">
               Save {discount}%
             </Badge>
           )}
         </div>
-        {gallery.length > 1 && (
-          <div className="mt-4 flex gap-3">
-            {gallery.map((image) => (
-              <button
-                key={image}
-                onClick={() => setSelected(image)}
-                className={`relative h-20 w-20 overflow-hidden rounded-xl border-2 ${selected === image ? "border-gold" : "border-transparent"}`}
-              >
-                <Image
-                  src={image}
-                  alt=""
-                  fill
-                  sizes="80px"
-                  className="object-cover"
-                />
-              </button>
-            ))}
-          </div>
-        )}
       </div>
+
+      {/* Details */}
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brown">
           {product.categoryName || "Premium collection"}
         </p>
-        <h1 className="mt-3 font-display text-4xl leading-tight text-emerald md:text-5xl">
+        <h1 className="mt-3 font-display text-3xl leading-tight text-emerald md:text-5xl">
           {product.name}
         </h1>
         <div className="mt-4 flex flex-wrap items-center gap-4">
@@ -125,7 +143,7 @@ export function ProductPurchase({ product, images }) {
             Net weight: {product.weight}
           </span>
         </div>
-        <div className="mt-6 flex items-baseline gap-3">
+        <div className="mt-5 flex items-baseline gap-3">
           <span className="text-3xl font-bold text-emerald">
             {formatPrice(finalPrice)}
           </span>
@@ -160,7 +178,7 @@ export function ProductPurchase({ product, images }) {
             })}
           </p>
         )}
-        <div className="mt-7 flex items-center gap-4">
+        <div className="mt-6 flex items-center gap-4">
           <span className="text-sm font-medium text-emerald">Quantity</span>
           <div className="flex items-center rounded-full border border-emerald/20 bg-white">
             <button
@@ -199,7 +217,7 @@ export function ProductPurchase({ product, images }) {
             {step > 1 ? ` · in multiples of ${step}` : ""}
           </p>
         )}
-        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Button
             size="lg"
             onClick={() => void addToCart(false)}
@@ -221,12 +239,12 @@ export function ProductPurchase({ product, images }) {
           <button
             onClick={() => void toggleWishlist()}
             aria-label="Toggle wishlist"
-            className={`grid place-items-center rounded-full border px-4 ${wished ? "border-emerald bg-emerald text-white" : "border-emerald/25 text-emerald"}`}
+            className={`grid place-items-center rounded-full border px-4 py-2.5 ${wished ? "border-emerald bg-emerald text-white" : "border-emerald/25 text-emerald"}`}
           >
             <Heart className={`h-5 w-5 ${wished ? "fill-current" : ""}`} />
           </button>
         </div>
-        <div className="mt-7 flex items-center gap-3 rounded-2xl bg-cream p-4 text-sm text-emerald">
+        <div className="mt-6 flex items-center gap-3 rounded-2xl bg-cream p-4 text-sm text-emerald">
           <Truck className="h-5 w-5 shrink-0 text-brown" />
           <p>
             Free shipping on orders above ₹499 · Dispatched within 24–48 hours

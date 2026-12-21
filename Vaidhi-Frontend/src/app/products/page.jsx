@@ -5,6 +5,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { api } from "@/utils/helpers";
 import { ProductCard } from "@/components/products/ProductCard";
 import { EmptyState, PageHero, Select, Spinner } from "@/components/ui";
+
 const priceRanges = [
   { value: "", label: "All prices" },
   { value: "0-200", label: "Under ₹200" },
@@ -12,6 +13,7 @@ const priceRanges = [
   { value: "300-500", label: "₹300 – ₹500" },
   { value: "500-", label: "Above ₹500" },
 ];
+
 function ShopBrowser() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -26,16 +28,19 @@ function ShopBrowser() {
     searchParams.get("bestSelling") === "true",
   );
   const [filtersOpen, setFiltersOpen] = useState(false);
+
   useEffect(() => {
     void api.get("/api/categories").then((data) => {
       setCategories(data.categories.filter((item) => item.isActive));
     });
   }, []);
+
   useEffect(() => {
     setSearch(searchParams.get("search") || "");
     setCategory(searchParams.get("category") || "");
     setBestSelling(searchParams.get("bestSelling") === "true");
   }, [searchParams]);
+
   const loadProducts = useCallback(async () => {
     setLoading(true);
     try {
@@ -55,14 +60,17 @@ function ShopBrowser() {
       setLoading(false);
     }
   }, [search, category, bestSelling, sort, price]);
+
   useEffect(() => {
     const timer = setTimeout(() => void loadProducts(), 250);
     return () => clearTimeout(timer);
   }, [loadProducts]);
+
   const activeFilters = useMemo(
     () => [category, price, bestSelling].filter(Boolean).length,
     [category, price, bestSelling],
   );
+
   function updateUrl(nextCategory = category, nextSearch = search) {
     const params = new URLSearchParams();
     if (nextCategory) params.set("category", nextCategory);
@@ -70,6 +78,7 @@ function ShopBrowser() {
     if (bestSelling) params.set("bestSelling", "true");
     router.replace(`/products?${params.toString()}`, { scroll: false });
   }
+
   function clearAll() {
     setSearch("");
     setCategory("");
@@ -78,8 +87,9 @@ function ShopBrowser() {
     setBestSelling(false);
     router.replace("/products", { scroll: false });
   }
+
   const filterPanel = (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <div>
         <h3 className="font-display text-lg text-emerald">Categories</h3>
         <div className="mt-3 space-y-1">
@@ -144,6 +154,7 @@ function ShopBrowser() {
       )}
     </div>
   );
+
   return (
     <>
       <PageHero
@@ -151,7 +162,7 @@ function ShopBrowser() {
         title="Shop our collection"
         subtitle="Small-batch roasted, honestly seasoned and packed fresh. Find your everyday favourite."
       />
-      <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 py-8 lg:px-8 md:py-10">
         <div className="flex flex-col gap-4 border-b border-emerald/10 pb-6 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
             <button
@@ -165,7 +176,7 @@ function ShopBrowser() {
                 </span>
               )}
             </button>
-            <div className="w-44">
+            <div className="w-full max-w-[200px] sm:w-44">
               <Select
                 value={sort}
                 onChange={(event) => setSort(event.target.value)}
@@ -180,18 +191,21 @@ function ShopBrowser() {
             </div>
           </div>
         </div>
-        <div className="mt-8 grid gap-8 lg:grid-cols-[240px_1fr]">
+        <div className="mt-6 grid gap-8 md:mt-8 lg:grid-cols-[240px_1fr]">
           <aside className="hidden lg:block">{filterPanel}</aside>
           <div>
-            <p className="mb-5 text-sm text-slate-500">
+            <p className="mb-4 text-sm text-slate-500 md:mb-5">
               {loading
                 ? "Finding the finest makhana…"
                 : `${products.length} product${products.length === 1 ? "" : "s"}`}
             </p>
             {loading ? (
-              <div className="grid grid-cols-2 gap-4 md:gap-6 xl:grid-cols-3">
-                {Array.from({ length: 6 }).map((_, index) => (
-                  <div key={index} className="skeleton h-[390px] rounded-2xl" />
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:gap-6 xl:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="skeleton h-[320px] rounded-2xl md:h-[390px]"
+                  />
                 ))}
               </div>
             ) : products.length === 0 ? (
@@ -209,7 +223,7 @@ function ShopBrowser() {
                 }
               />
             ) : (
-              <div className="grid grid-cols-2 gap-4 md:gap-6 xl:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:gap-6 xl:grid-cols-4">
                 {products.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -244,6 +258,7 @@ function ShopBrowser() {
     </>
   );
 }
+
 export default function ProductsPage() {
   return (
     <Suspense fallback={<Spinner label="Loading the collection…" />}>

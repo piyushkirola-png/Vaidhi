@@ -42,7 +42,7 @@ export default function AboutPage() {
           <div className="relative aspect-[4/3.4] overflow-hidden rounded-[28px] border border-gold/40">
             <Image
               src="/images/about-farm.jpg"
-              alt="VAIDHI ENTERPRISES lotus ponds"
+              alt="VAIDHI lotus ponds"
               fill
               sizes="50vw"
               className="object-cover"
@@ -56,13 +56,13 @@ export default function AboutPage() {
             />
             <div className="mt-6 space-y-4 text-sm leading-8 text-slate-600">
               <p>
-                In the quiet wetlands of VAIDHI ENTERPRISES, lotus seeds have
+                In the quiet wetlands of VAIDHI, lotus seeds have
                 been gathered for centuries. Our family has worked these ponds
                 for four generations, learning from the water, the seasons and
                 the women who sort each pearl by hand.
               </p>
               <p>
-                VAIDHI ENTERPRISES began with a simple frustration: the makhana
+                VAIDHI began with a simple frustration: the makhana
                 available in cities was either stale, over-seasoned or stripped
                 of its story. We set out to change that — buying directly from
                 farming families, roasting in small batches and packing close to

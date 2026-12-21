@@ -6,7 +6,7 @@ export default function TermsPage() {
       <PageHero
         crumb="Legal"
         title="Terms & conditions"
-        subtitle="The simple rules for shopping with VAIDHI ENTERPRISES Makhana Co."
+        subtitle="The simple rules for shopping with VAIDHI"
       />
       <div className="mx-auto max-w-3xl px-4 py-12">
         <div className="space-y-7 rounded-3xl bg-white p-7 text-sm leading-8 text-slate-600 md:p-10">

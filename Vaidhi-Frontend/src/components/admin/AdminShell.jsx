@@ -143,8 +143,7 @@ export function AdminShell({ user, children }) {
             <Menu className="h-5 w-5" />
           </button>
           <p className="hidden text-sm text-slate-500 md:block">
-            VAIDHI ENTERPRISES Makhana Co.{" "}
-            <span className="mx-2 text-gold">/</span> Administration
+            VAIDHI{" "}
           </p>
           <div className="flex items-center gap-3">
             <span className="rounded-full bg-emerald/10 px-3 py-1 text-xs font-semibold text-emerald">
