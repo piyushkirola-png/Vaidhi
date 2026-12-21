@@ -9,11 +9,11 @@
     "start": "nodemon server.js",
     "seed": "node seed.js",
     "db:init": "node src/config/init-database.js",
+    "db:update": "node src/config/migrate.js",
     "format": "prettier --write ."
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "cashfree-pg": "^5.0.8",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^17.2.1",

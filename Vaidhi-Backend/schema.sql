@@ -10,49 +10,8 @@ SET
 SET
   FOREIGN_KEY_CHECKS = 0;
 
-DROP TABLE IF EXISTS shipment_tracking;
-
-DROP TABLE IF EXISTS payment_webhooks;
-
-DROP TABLE IF EXISTS reviews;
-
-DROP TABLE IF EXISTS contact_messages;
-
-DROP TABLE IF EXISTS coupon_usage;
-
-DROP TABLE IF EXISTS payments;
-
-DROP TABLE IF EXISTS order_items;
-
-DROP TABLE IF EXISTS orders;
-
-DROP TABLE IF EXISTS cart_items;
-
-DROP TABLE IF EXISTS carts;
-
-DROP TABLE IF EXISTS wishlist_items;
-
-DROP TABLE IF EXISTS wishlists;
-
-DROP TABLE IF EXISTS product_images;
-
-DROP TABLE IF EXISTS products;
-
-DROP TABLE IF EXISTS categories;
-
-DROP TABLE IF EXISTS addresses;
-
-DROP TABLE IF EXISTS settings;
-
-DROP TABLE IF EXISTS users;
-
-DROP TABLE IF EXISTS coupons;
-
-SET
-  FOREIGN_KEY_CHECKS = 1;
-
 CREATE TABLE
-  users (
+  IF NOT EXISTS users (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(120) NOT NULL,
     email VARCHAR(190) NOT NULL,
@@ -68,7 +27,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  addresses (
+  IF NOT EXISTS addresses (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NOT NULL,
     full_name VARCHAR(120) NOT NULL,
@@ -89,7 +48,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  categories (
+  IF NOT EXISTS categories (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(120) NOT NULL,
     slug VARCHAR(160) NOT NULL,
@@ -105,7 +64,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  products (
+  IF NOT EXISTS products (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     category_id INT UNSIGNED DEFAULT NULL,
     name VARCHAR(200) NOT NULL,
@@ -142,7 +101,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  product_images (
+  IF NOT EXISTS product_images (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     product_id INT UNSIGNED NOT NULL,
     url TEXT NOT NULL,
@@ -154,7 +113,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  wishlists (
+  IF NOT EXISTS wishlists (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -165,7 +124,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  wishlist_items (
+  IF NOT EXISTS wishlist_items (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     wishlist_id INT UNSIGNED NOT NULL,
     product_id INT UNSIGNED NOT NULL,
@@ -178,7 +137,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  carts (
+  IF NOT EXISTS carts (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -189,7 +148,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  cart_items (
+  IF NOT EXISTS cart_items (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     cart_id INT UNSIGNED NOT NULL,
     product_id INT UNSIGNED NOT NULL,
@@ -204,7 +163,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  coupons (
+  IF NOT EXISTS coupons (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     code VARCHAR(40) NOT NULL,
     description TEXT,
@@ -224,7 +183,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  orders (
+  IF NOT EXISTS orders (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     order_number VARCHAR(40) NOT NULL,
     idempotency_key VARCHAR(80) DEFAULT NULL,
@@ -277,7 +236,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  order_items (
+  IF NOT EXISTS order_items (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     order_id INT UNSIGNED NOT NULL,
     product_id INT UNSIGNED DEFAULT NULL,
@@ -300,7 +259,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  payments (
+  IF NOT EXISTS payments (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     order_id INT UNSIGNED NOT NULL,
     user_id INT UNSIGNED DEFAULT NULL,
@@ -324,7 +283,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  coupon_usage (
+  IF NOT EXISTS coupon_usage (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     coupon_id INT UNSIGNED NOT NULL,
     user_id INT UNSIGNED DEFAULT NULL,
@@ -340,7 +299,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  contact_messages (
+  IF NOT EXISTS contact_messages (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(120) NOT NULL,
     email VARCHAR(190) NOT NULL,
@@ -356,7 +315,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  reviews (
+  IF NOT EXISTS reviews (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     product_id INT UNSIGNED NOT NULL,
     user_id INT UNSIGNED DEFAULT NULL,
@@ -373,7 +332,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  payment_webhooks (
+  IF NOT EXISTS payment_webhooks (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     gateway VARCHAR(30) NOT NULL,
     event_id VARCHAR(160) DEFAULT NULL,
@@ -388,7 +347,7 @@ CREATE TABLE
   ) ENGINE = InnoDB;
 
 CREATE TABLE
-  settings (
+  IF NOT EXISTS settings (
     setting_key VARCHAR(100) NOT NULL,
     setting_value TEXT,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -410,7 +369,7 @@ CREATE TABLE
     status ENUM ('new', 'contacted', 'quoted', 'closed') NOT NULL DEFAULT 'new',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-  );
+  ) ENGINE = InnoDB;
 
 CREATE TABLE
   IF NOT EXISTS shipment_tracking (
@@ -428,3 +387,6 @@ CREATE TABLE
     KEY shipment_tracking_order_idx (order_id),
     CONSTRAINT shipment_tracking_order_fk FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
   ) ENGINE = InnoDB;
+
+SET
+  FOREIGN_KEY_CHECKS = 1;
