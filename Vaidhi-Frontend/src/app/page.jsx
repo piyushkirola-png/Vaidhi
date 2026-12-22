@@ -107,7 +107,7 @@ function BannerSlider() {
             className="relative block w-full shrink-0"
             aria-label={`Banner ${i + 1}`}
           >
-            <div className="relative h-[36svh] w-full sm:h-[48vh] md:h-[58vh] lg:h-[68vh]">
+            <div className="relative h-[48vh] w-full sm:h-[52vh] md:h-[58vh] lg:h-[68vh]">
               <Image
                 src={src}
                 alt={`VAIDHI banner ${i + 1}`}
@@ -173,10 +173,14 @@ export default function HomePage() {
 
   return (
     <>
-      <BannerSlider />
+      {/* Banner slider */}
+      <div className="hidden md:block">
+        <BannerSlider />
+      </div>
 
-      <section className="border-b border-emerald/10 bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-5 px-4 py-7 md:grid-cols-4 md:gap-8 md:py-10 lg:px-8">
+      {/* Trust strip */}
+      <section className="hidden border-b border-emerald/10 bg-white md:block">
+        <div className="mx-auto grid max-w-7xl grid-cols-4 gap-8 px-4 py-10 lg:px-8">
           {[
             {
               icon: Leaf,
@@ -195,17 +199,13 @@ export default function HomePage() {
               text: "Small batch roasting",
             },
           ].map((item) => (
-            <div key={item.title} className="flex items-center gap-3 md:gap-4">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-cream text-emerald md:h-14 md:w-14">
-                <item.icon className="h-5 w-5 md:h-7 md:w-7" />
+            <div key={item.title} className="flex items-center gap-4">
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-cream text-emerald">
+                <item.icon className="h-7 w-7" />
               </span>
               <div>
-                <p className="text-sm font-bold text-emerald md:text-lg">
-                  {item.title}
-                </p>
-                <p className="text-xs text-slate-600 md:text-base">
-                  {item.text}
-                </p>
+                <p className="text-lg font-bold text-emerald">{item.title}</p>
+                <p className="text-base text-slate-600">{item.text}</p>
               </div>
             </div>
           ))}

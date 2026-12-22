@@ -30,7 +30,7 @@ export function Logo({ light = false }) {
     <Link href="/" className="flex items-center gap-2 sm:gap-3">
       <Image
         src="/logo.png"
-        alt="VAIDHI IN"
+        alt="VAIDHI ENTERPRISES"
         width={44}
         height={44}
         className="h-8 w-8 rounded-full object-contain sm:h-11 sm:w-11"
@@ -43,7 +43,7 @@ export function Logo({ light = false }) {
             light ? "text-lightgold" : "text-brown",
           )}
         >
-          VAIDHI IN
+          VAIDHI ENTERPRISES
         </span>
         <span
           className={classNames(
@@ -211,12 +211,14 @@ export function StoreHeader() {
     await logout();
     notify("You have been signed out", "info");
     setAccountOpen(false);
+    setMobileOpen(false);
     router.push("/");
     router.refresh();
   }
 
   return (
     <header className="sticky top-0 z-50">
+      {/* Marquee announcement bar */}
       <div className="overflow-hidden bg-deep py-1.5 text-[10px] tracking-wide text-lightgold sm:py-2 sm:text-[11px]">
         <div className="animate-marquee flex w-max whitespace-nowrap">
           <span className="px-4">
@@ -233,9 +235,12 @@ export function StoreHeader() {
           </span>
         </div>
       </div>
+
       <div className="border-b border-emerald/10 bg-cream/95 backdrop-blur-md">
         <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-2 px-3 sm:h-[78px] sm:gap-4 sm:px-4 lg:px-8">
           <Logo />
+
+          {/* Desktop nav */}
           <nav className="hidden items-center gap-6 xl:flex">
             {links.map((link) => (
               <Link
@@ -253,6 +258,7 @@ export function StoreHeader() {
               </Link>
             ))}
           </nav>
+
           <div className="flex items-center gap-0.5 sm:gap-1.5">
             <SearchDropdown />
             <button
@@ -286,6 +292,7 @@ export function StoreHeader() {
                 </span>
               )}
             </Link>
+
             {user ? (
               <div className="relative hidden md:block">
                 <button
@@ -344,6 +351,7 @@ export function StoreHeader() {
                 Sign in
               </Link>
             )}
+
             <button
               className="rounded-full p-2 text-emerald xl:hidden"
               onClick={() => setMobileOpen((value) => !value)}
@@ -365,55 +373,68 @@ export function StoreHeader() {
           </div>
         )}
 
+        {/* Mobile menu — 2 horizontal rows of pill chips */}
         {mobileOpen && (
-          <nav className="border-t border-emerald/10 bg-cream px-4 py-4 xl:hidden">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="block rounded-xl px-3 py-3 text-sm font-medium text-emerald hover:bg-white"
-              >
-                {link.label}
-              </Link>
-            ))}
+          <nav className="border-t border-emerald/10 bg-cream px-3 py-4 xl:hidden">
+            {/* Row 1 — nav links */}
+            <div className="flex flex-wrap gap-2">
+              {links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={classNames(
+                    "rounded-full border px-4 py-2 text-sm font-medium transition",
+                    pathname === link.href
+                      ? "border-emerald bg-emerald text-white"
+                      : "border-emerald/20 bg-white text-emerald hover:border-emerald",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+
+            <div className="gold-divider my-4" />
+
+            {/* Row 2 — account links */}
             {user ? (
-              <>
+              <div className="flex flex-wrap gap-2">
                 {user.role === "admin" && (
                   <Link
                     href="/admin"
                     onClick={() => setMobileOpen(false)}
-                    className="block rounded-xl px-3 py-3 text-sm text-emerald"
+                    className="rounded-full border border-emerald/20 bg-emerald/5 px-4 py-2 text-sm font-medium text-emerald transition hover:border-emerald"
                   >
-                    Admin dashboard
+                    Admin Dashboard
                   </Link>
                 )}
                 <Link
                   href="/account"
                   onClick={() => setMobileOpen(false)}
-                  className="block rounded-xl px-3 py-3 text-sm text-emerald"
+                  className="rounded-full border border-emerald/20 bg-emerald/5 px-4 py-2 text-sm font-medium text-emerald transition hover:border-emerald"
                 >
-                  My profile
+                  My Profile
                 </Link>
                 <Link
                   href="/account/orders"
                   onClick={() => setMobileOpen(false)}
-                  className="block rounded-xl px-3 py-3 text-sm text-emerald"
+                  className="rounded-full border border-emerald/20 bg-emerald/5 px-4 py-2 text-sm font-medium text-emerald transition hover:border-emerald"
                 >
-                  My orders
+                  My Orders
                 </Link>
                 <button
                   onClick={() => void handleLogout()}
-                  className="block w-full rounded-xl px-3 py-3 text-left text-sm text-red-700"
+                  className="rounded-full border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 transition hover:border-red-300"
                 >
-                  Sign out
+                  Sign Out
                 </button>
-              </>
+              </div>
             ) : (
               <Link
                 href="/login"
                 onClick={() => setMobileOpen(false)}
-                className="mt-2 block rounded-full bg-emerald px-4 py-3 text-center text-sm font-semibold text-white"
+                className="block rounded-full bg-emerald px-4 py-3 text-center text-sm font-semibold text-white"
               >
                 Sign in
               </Link>
