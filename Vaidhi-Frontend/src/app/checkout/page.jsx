@@ -153,13 +153,25 @@ export default function CheckoutPage() {
 
   const idempotencyKey = useMemo(() => {
     if (typeof window === "undefined") return "";
+    const signature = cart?.items?.length
+      ? JSON.stringify({
+          items: [...cart.items]
+            .map((i) => [i.productId, i.quantity])
+            .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+          subtotal: cart.subtotal,
+        })
+      : "empty";
+
     let key = sessionStorage.getItem("makhana_checkout_key");
-    if (!key) {
+    const prevSig = sessionStorage.getItem("makhana_checkout_sig");
+
+    if (!key || prevSig !== signature) {
       key = `checkout-${crypto.randomUUID()}`;
       sessionStorage.setItem("makhana_checkout_key", key);
+      sessionStorage.setItem("makhana_checkout_sig", signature);
     }
     return key;
-  }, []);
+  }, [cart]);
 
   function applyAddress(address) {
     setForm((current) => ({
@@ -184,6 +196,7 @@ export default function CheckoutPage() {
   async function finalizeSuccess(orderId) {
     sessionStorage.removeItem("makhana_coupon");
     sessionStorage.removeItem("makhana_checkout_key");
+    sessionStorage.removeItem("makhana_checkout_sig");
     await refreshCart();
     router.push(`/account/orders/${orderId}?payment=success`);
   }

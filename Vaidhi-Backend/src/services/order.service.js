@@ -237,15 +237,27 @@ function validateCheckout(input, items) {
 }
 
 async function createOrderFromCart(user, input) {
+  const cart = await getCart(user.id);
+  validateCheckout(input, cart.items);
+  const subtotal = cart.subtotal;
+
+  // --- Idempotency check (SAFE: reuse only if same cart amount) ---
   const existing = await queryOne(
     "SELECT * FROM orders WHERE user_id = ? AND idempotency_key = ? LIMIT 1",
     [user.id, input.idempotencyKey],
   );
-  if (existing) return { order: orderRow(existing), duplicate: true };
+  if (existing) {
+    const sameAmount =
+      Math.abs(Number(existing.subtotal) - Number(subtotal)) < 1;
+    if (sameAmount) {
+      return { order: orderRow(existing), duplicate: true };
+    }
+    // Different cart amount → detach old key so a new order is created
+    await query("UPDATE orders SET idempotency_key = NULL WHERE id = ?", [
+      existing.id,
+    ]);
+  }
 
-  const cart = await getCart(user.id);
-  validateCheckout(input, cart.items);
-  const subtotal = cart.subtotal;
   let discount = 0;
   let coupon = null;
   if (input.couponCode) {
